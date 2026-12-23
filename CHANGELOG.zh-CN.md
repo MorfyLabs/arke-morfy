@@ -2,6 +2,12 @@
 
 由 `cargo xtask version` 根据 `.changeset/` 中的文件生成；英文版是 [CHANGELOG.md](CHANGELOG.md)。
 
+## 0.15.1 (2026-12-23)
+
+### 新功能
+
+- Arke Morfy 自己的新图标：黄色文件夹，底部为橙色
+
 ## 0.15.0 (2026-12-23)
 
 ### 新功能
