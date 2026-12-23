@@ -146,6 +146,49 @@ fn the_command_bar_acts_on_the_selected_file(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn the_typed_name_is_what_the_new_folder_gets(cx: &mut TestAppContext) {
+    let (_ws, view, cx) = open(cx);
+    click(cx, "cmd-new");
+    click(cx, "new-folder");
+    wait_until(cx, &view, "renaming the new folder", |v| {
+        v.renaming.is_some()
+    });
+    settle(cx);
+    cx.simulate_input("projects");
+    cx.simulate_keystrokes("enter");
+    wait_until(cx, &view, "the named folder", |v| {
+        v.renaming.is_none() && names(v).iter().any(|n| n == "projects")
+    });
+}
+
+#[gpui::test]
+fn the_address_bar_goes_to_a_typed_path(cx: &mut TestAppContext) {
+    let (_ws, view, cx) = open(cx);
+    cx.update(|window, cx| {
+        let focus = gpui::Focusable::focus_handle(view.read(cx), cx);
+        window.focus(&focus, cx);
+    });
+    settle(cx);
+    cx.simulate_keystrokes("ctrl-l");
+    settle(cx);
+    cx.simulate_input(r"C:\work\inside");
+    cx.simulate_keystrokes("enter");
+    wait_until(cx, &view, "the typed folder", loaded(r"C:\work\inside"));
+}
+
+#[gpui::test]
+fn the_search_box_narrows_the_folder(cx: &mut TestAppContext) {
+    let (_ws, view, cx) = open(cx);
+    assert!(drawn(cx, "name:b.txt"));
+    click(cx, "filter-box");
+    cx.simulate_input("a.t");
+    settle(cx);
+    assert_eq!(view.update(cx, |v, _| v.query.clone()), "a.t");
+    assert!(drawn(cx, "name:a.txt"));
+    assert!(!drawn(cx, "name:b.txt"));
+}
+
+#[gpui::test]
 fn the_status_bar_switches_the_view(cx: &mut TestAppContext) {
     let (_ws, view, cx) = open(cx);
     click(cx, "status-icons");
