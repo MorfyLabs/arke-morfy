@@ -1,108 +1,78 @@
-<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Arke logo"></p>
+<div align="center">
+  <img src="./.github/assets/arke-morfy.svg" alt="Arke Morfy para Windows com abas na lateral e prévia de imagem no painel direito" width="100%" />
 
-<h1 align="center">Arke Morfy</h1>
+  <p><strong>Organize arquivos em abas, compare pastas lado a lado e veja prévias sem abrir outro programa.<br />Para Windows x64, sem instalador.</strong></p>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <b>Português (Brasil)</b> · <a href="README.ru.md">Русский</a> · <a href="README.fr.md">Français</a> · <a href="README.ko.md">한국어</a></p>
+  <p>
+    <a href="https://github.com/MorfyLabs/arke-morfy/releases/latest"><img src="https://img.shields.io/github/v/release/MorfyLabs/arke-morfy?style=for-the-badge&logo=github&color=16a6a0" alt="Última versão" /></a>
+    <img src="https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white" alt="Rust" />
+    <img src="https://img.shields.io/badge/Windows-x64-0078D4?style=for-the-badge" alt="Windows x64" />
+    <a href="LICENSE"><img src="https://img.shields.io/badge/Licen%C3%A7a-AGPL--3.0-2EE6A6?style=for-the-badge" alt="Licença AGPL-3.0" /></a>
+  </p>
 
-<p align="center">O <a href="https://github.com/Koimsurai/Arke">Arke</a> com o visual do Explorador de Arquivos do Windows e uma barra de tarefas própria, opcional. Escrito em Rust, um único exe.</p>
+  <p>
+    <a href="https://github.com/MorfyLabs/arke-morfy/releases/latest/download/arke.exe"><img src="./.github/assets/baixar-windows.svg" alt="Baixar para Windows" width="240" /></a>
+    &nbsp;
+    <a href="https://github.com/MorfyLabs/arke-morfy/releases"><img src="./.github/assets/todas-as-versoes.svg" alt="Ver todas as versões" width="240" /></a>
+  </p>
+  <p align="center"><a href="README.en.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <b>Português (Brasil)</b> · <a href="README.ru.md">Русский</a> · <a href="README.fr.md">Français</a> · <a href="README.ko.md">한국어</a></p>
+</div>
 
-> [!NOTE]
-> Esta é uma **versão modificada** do [Arke](https://github.com/Koimsurai/Arke), de Koimsurai,
-> alterada em dezembro de 2026 e mantida pela MorfyLabs. Não é o projeto original nem é suportada
-> pelo autor dele. Licença: a mesma, [AGPL-3.0](LICENSE).
+---
 
-**🇺🇸 [Read in English](README.md)**
+## O que faz
 
-## Baixar
+- **Abas e painéis** permitem abrir várias pastas na mesma janela e arrastar arquivos de uma para outra.
+- **Busca e prévias** ajudam a encontrar um arquivo e conferir o conteúdo antes de abrir.
+- **Visual do Explorador de Arquivos** com abas no topo, barra de endereço, comandos e os ícones do Windows. Se preferir o visual original do Arke mostrado na capa, use as abas na lateral.
+- **Atalhos na lateral** para Início, Galeria, OneDrive, pastas fixadas, Este Computador e Rede.
+- **Português do Brasil** com vírgula como separador decimal.
 
-[**arke.exe** (Windows x64, sem instalador)](https://github.com/MorfyLabs/arke-morfy/releases/latest)
+## Como usar
 
-Baixe só [deste repositório](https://github.com/MorfyLabs/arke-morfy/releases); o projeto não tem
-site. O app se atualiza sozinho a partir das versões publicadas aqui e só instala arquivos assinados
-com a chave de atualização deste projeto.
+1. [Baixe o arke.exe](https://github.com/MorfyLabs/arke-morfy/releases/latest/download/arke.exe) e salve na pasta onde quer manter o programa.
+2. Abra o arquivo. O próprio app procura atualizações nas [versões da MorfyLabs](https://github.com/MorfyLabs/arke-morfy/releases) e só instala arquivos assinados com a chave do projeto.
+3. Para abrir pastas pelo Arke, ative **Configurações > Integração > Abrir pastas no Arke**. Você também pode ativar **Win+E**. Deixe o Arke rodando ou configure a inicialização com o Windows.
+
+As janelas de abrir e salvar de outros programas continuam iguais. O Explorador ainda cuida da área de trabalho e de locais como o Painel de Controle. A integração não se aplica a programas executados como administrador.
+
+## Recursos em desenvolvimento
 
 > [!IMPORTANT]
-> A versão publicada mais recente, **0.15.1**, tem o visual do Explorador. A **Barra Morfy** e a
-> integração da cópia portátil descritas abaixo estão no código-fonte e ainda não saíram em nenhuma
-> versão: para usá-las, [compile a partir do código](#compilar).
+> A versão **0.15.1** já traz o visual do Explorador. Para testar a Barra Morfy ou a integração no modo portátil, [compile o código atual](#como-compilar).
 
-## Arke e Arke Morfy
+**Barra Morfy**
 
-| | Arke | Arke Morfy |
-|---|---|---|
-| Janela | Layout próprio | Organizada como o Explorador (o layout do Arke continua com as guias na lateral) |
-| Cores e ícones | Temas do Arke | Os do Windows |
-| Barra de tarefas | Não tem | Barra Morfy, opcional |
-| Cópia portátil | Nunca altera o Windows | Pode ocupar o lugar do Explorador, se você pedir |
-| Atualizações | Versões do Arke | Este repositório, com chave própria |
+A barra vem desativada. Ligue em **Ver mais > Barra Morfy** ou em **Configurações > Geral**. A barra do Windows fica oculta e volta quando você fecha a Barra Morfy.
 
-Todo o resto é o Arke: guias e painéis, busca, pré-visualização, arquivos compactados e o mais. Veja
-[docs/features.md](docs/features.md) (em inglês).
+- **Iniciar** reúne itens fixados, arquivos recentes e busca local de programas e arquivos.
+- **Programas** podem ser fixados e reordenados. Passe o mouse sobre um ícone para ver as janelas abertas.
+- **Downloads** mostra os arquivos mais recentes.
+- **Ajustes rápidos** dão acesso a Wi-Fi, Bluetooth, brilho e som. Ao lado do relógio ficam as notificações e o calendário.
 
-## O visual do Explorador
+A busca, a lista de downloads e o ajuste de volume pela roda do mouse ainda precisam de testes na interface.
 
-- Guias na barra de título, linha do endereço, barra de comandos (Novo, recortar, copiar, colar,
-  renomear, compartilhar, excluir, Classificar, Visualizar, Detalhes) e barra de status.
-- Painel lateral do Explorador, sem itens repetidos: Início, Galeria, OneDrive, pastas fixadas, Este
-  Computador e Rede.
-- Cores, tamanhos, ícones do Windows e nomes de pastas como o Windows mostra.
-- Números no formato brasileiro quando o app está em português.
+**Modo portátil**
 
-## A Barra Morfy
+Uma pasta `data` ou um arquivo `portable` ao lado do `arke.exe` ativa o [modo portátil](docs/system-changes.md). Por padrão, ele não altera o Windows. Para permitir a integração, crie um arquivo vazio chamado `integrar`, sem extensão, na mesma pasta. Reinicie o Arke e ative as opções em **Configurações > Integração**.
 
-Uma barra de tarefas escrita em Rust que ocupa o lugar da barra do Windows. **Vem desativada.** Ligue
-em **Ver mais > Barra Morfy** ou em **Configurações > Geral**; ela também pode abrir junto com o
-Windows. A barra do Windows fica apenas escondida e volta quando a Morfy é fechada.
+## Como compilar
 
-- **Iniciar:** itens fixados e recentes, Desligar e uma busca própria de programas e dos arquivos das
-  suas pastas, sem resultados da internet.
-- **Programas:** os ícones fixados na barra do Windows, fixar e desafixar, arrastar para reordenar,
-  miniaturas ao passar o mouse, menu do botão direito para trocar ou fechar janelas, contador de
-  notificações, e segurar um arquivo sobre um ícone traz a janela dele.
-- **Downloads:** os downloads mais recentes a um clique.
-- **Ajustes rápidos:** Wi-Fi, Bluetooth, modo avião, luz noturna, economia de energia, ponto de
-  acesso móvel, compartilhamento por proximidade, transmitir, projetar, acessibilidade, legendas ao
-  vivo, brilho, volume, saída de som e bateria.
-- **Notificações e calendário.**
-- **Perto do relógio:** os ícones que os programas colocam ali, o volume pela rodinha do mouse sobre
-  a barra e "mostrar a área de trabalho" no canto direito.
-
-A busca, a pilha de Downloads e o volume pela rodinha são as partes mais novas: compilam e passam nos
-testes, mas ainda não foram experimentadas na tela.
-
-**Quanto custa:** o `explorer.exe` continua rodando por baixo, então a barra é um acréscimo. Em um PC
-de 12 núcleos, parada, ela usou cerca de 47 MB de memória e menos de 1% de um núcleo.
-
-## No lugar do Explorador de Arquivos
-
-Em **Configurações > Integração**, ligue **Abrir pastas no Arke** (as pastas abertas por outros
-programas e o "Mostrar na pasta" vão para o Arke) e, se quiser, também o **Win+E**. O Arke precisa
-estar rodando para isso, então ligue também o início junto com o Windows.
-
-Uma cópia em [modo portátil](docs/system-changes.md) (com uma pasta `data` ou um arquivo `portable`
-ao lado do `arke.exe`) não altera nada no Windows. Para deixá-la abrir as pastas, crie um arquivo
-vazio chamado `integrar` na mesma pasta, reabra o Arke e ligue as opções.
-
-O que continua usando o Explorador: as janelas "Abrir" e "Salvar" dos outros programas, programas
-executados como administrador, lugares que o Arke não mostra (Painel de Controle, Rede, celular) e o
-processo `explorer.exe`, que desenha a área de trabalho. Os arquivos continuam abrindo no programa
-padrão de cada tipo.
-
-## Compilar
-
-Precisa do Rust (a versão está em [rust-toolchain.toml](rust-toolchain.toml)) e das Build Tools do
-Visual Studio.
+Instale o [Rust na versão indicada pelo projeto](rust-toolchain.toml) e o Visual Studio Build Tools. Na raiz do repositório, execute no PowerShell
 
 ```powershell
 $env:ARKE_RELEASES_REPO = "MorfyLabs/arke-morfy"
 cargo build --release --bin arke
 ```
 
-Testes: `cargo nextest run --workspace`.
+Para rodar os testes, use `cargo nextest run --workspace`.
+
+## Documentação
+
+[Recursos do Arke](docs/features.md) · [Integração com o Windows](docs/system-changes.md) · [Guia de contribuição](CONTRIBUTING.md)
 
 ## Créditos e licença
 
-A maior parte do programa é o [Arke](https://github.com/Koimsurai/Arke), Copyright © 2026 Koimsurai
-([NOTICE](NOTICE)). Distribuído sob a [AGPL-3.0](LICENSE). Os avisos de terceiros estão em
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) e
-[THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+O Arke Morfy é uma versão do [Arke](https://github.com/Koimsurai/Arke) modificada em dezembro de 2026 e mantida pela MorfyLabs. Koimsurai, autor do projeto original, não oferece suporte a esta versão.
+
+Copyright © 2026 Koimsurai. Distribuído sob a [AGPL-3.0](LICENSE). Consulte os [créditos](NOTICE), os [avisos](THIRD_PARTY_NOTICES.md) e as [licenças de terceiros](THIRD_PARTY_LICENSES.md).
