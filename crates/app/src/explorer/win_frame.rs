@@ -203,7 +203,9 @@ impl Explorer {
         } else {
             None
         };
-        let width = (window.viewport_size().width * 0.26).min(theme::scaled_px(380.));
+        // Home's box also carries its "This PC" tag, so it takes more room.
+        let (share, most) = if at_home { (0.34, 460.) } else { (0.26, 380.) };
+        let width = (window.viewport_size().width * share).min(theme::scaled_px(most));
         let search = if at_home {
             home_search.map(|search| div().w(width).flex_none().child(search).into_any_element())
         } else {
