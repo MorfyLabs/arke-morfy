@@ -4,10 +4,10 @@
   <p><strong>Organize arquivos em abas, compare pastas lado a lado e veja prévias sem abrir outro programa.<br />Para Windows x64, sem instalador.</strong></p>
 
   <p>
-    <a href="https://github.com/MorfyLabs/arke-morfy/releases/latest"><img src="https://img.shields.io/github/v/release/MorfyLabs/arke-morfy?style=for-the-badge&logo=github&color=16a6a0" alt="Última versão" /></a>
+    <a href="https://github.com/MorfyLabs/arke-morfy/releases/latest"><img src="https://img.shields.io/github/v/release/MorfyLabs/arke-morfy?style=for-the-badge&logo=github&color=F26305" alt="Última versão" /></a>
     <img src="https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white" alt="Rust" />
     <img src="https://img.shields.io/badge/Windows-x64-0078D4?style=for-the-badge" alt="Windows x64" />
-    <a href="LICENSE"><img src="https://img.shields.io/badge/Licen%C3%A7a-AGPL--3.0-2EE6A6?style=for-the-badge" alt="Licença AGPL-3.0" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/Licen%C3%A7a-AGPL--3.0-FFC233?style=for-the-badge" alt="Licença AGPL-3.0" /></a>
   </p>
 
   <p>
