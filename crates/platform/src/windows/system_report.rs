@@ -116,9 +116,14 @@ pub fn foreign_modules() -> Vec<LoadedModule> {
     found
 }
 
-/// `CompanyName` from a file's version resource, in the first language it declares, else US
-/// English; `None` when it has none.
+/// `CompanyName` of a file's version resource.
 fn company_name(path: &Path) -> Option<String> {
+    version_string(path, "CompanyName")
+}
+
+/// One of the texts of a file's version resource, in the first language it declares, else US
+/// English; `None` when it has none.
+pub(crate) fn version_string(path: &Path, field: &str) -> Option<String> {
     let name: Vec<u16> = wide(path);
     // SAFETY: name is NUL-terminated and valid for the call.
     let size = unsafe { GetFileVersionInfoSizeW(PCWSTR(name.as_ptr()), None) };
@@ -174,7 +179,7 @@ fn company_name(path: &Path) -> Option<String> {
             || "040904B0".to_owned(),
             |pair| format!("{:04X}{:04X}", pair[0], pair[1]),
         );
-    let chars = query(&format!(r"\StringFileInfo\{block}\CompanyName"))?;
+    let chars = query(&format!(r"\StringFileInfo\{block}\{field}"))?;
     let text = String::from_utf16_lossy(&chars);
     Some(text.trim_end_matches('\0').trim().to_owned()).filter(|t| !t.is_empty())
 }

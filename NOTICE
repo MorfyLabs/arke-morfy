@@ -9,5 +9,6 @@ If you distribute a modified version, keep this notice and state that you change
 of the license requires.
 
 Modified version ("Arke Morfy"), changed in December 2026 by MorfyLabs:
-the window laid out as Windows' File Explorer, and updates taken from
+the window laid out as Windows' File Explorer; the optional Morfy Bar, a taskbar of its own; a
+portable copy able to stand in for File Explorer when asked to; and updates taken from
 https://github.com/MorfyLabs/arke-morfy.

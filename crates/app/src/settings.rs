@@ -1347,6 +1347,12 @@ pub(crate) struct Settings {
     pub(crate) open_with_extra: Vec<PathBuf>,
     /// Start in the background at Windows sign-in, via a shortcut in the Startup folder (no registry).
     pub(crate) autostart: bool,
+    /// The bar (dock.rs): a taskbar of Arke's own, in a process of its own.
+    pub(crate) bar: bool,
+    /// While the bar runs, the Windows taskbar is hidden.
+    pub(crate) bar_hides_taskbar: bool,
+    /// The bar opens at Windows sign-in, by a shortcut in the Startup folder.
+    pub(crate) bar_autostart: bool,
     /// A shortcut in the Start menu (`%APPDATA%\Microsoft\Windows\Start Menu\Programs\Arke.lnk`),
     /// rewritten at every start so it follows a moved exe. No registry.
     pub(crate) start_menu: bool,
@@ -1549,6 +1555,9 @@ impl Default for Settings {
             group_folders_own: false,
             details_tree: false,
             autostart: false,
+            bar: false,
+            bar_hides_taskbar: true,
+            bar_autostart: false,
             start_menu: false,
             start_menu_offered: false,
             onboarding_done: false,

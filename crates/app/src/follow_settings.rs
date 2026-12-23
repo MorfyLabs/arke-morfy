@@ -80,8 +80,9 @@ pub(crate) fn follow_autostart_setting(
     services: &Services,
     cx: &mut App,
 ) {
-    // Portable mode writes nothing to the system (#345).
-    if paths::is_portable() {
+    // Portable mode writes nothing to the system (#345), unless it was asked to stand in for File
+    // Explorer, which needs Arke running from the start.
+    if !paths::changes_system() {
         log::info!("portable: no startup shortcut");
         return;
     }
@@ -111,6 +112,66 @@ pub(crate) fn follow_autostart_setting(
         });
     })
     .detach();
+}
+
+/// "Morfy Bar": the bar runs while the setting is on. It is started with Arke, and closed or
+/// started anew as the settings change, with its shortcut in the Startup folder.
+pub(crate) fn follow_bar_setting(store: &gpui::Entity<settings::SettingsStore>, cx: &mut App) {
+    // On, hides the taskbar, starts with Windows.
+    let mut applied: Option<(bool, bool, bool)> = None;
+    cx.observe(store, move |store, cx| {
+        let store = store.read(cx);
+        if !store.loaded {
+            return;
+        }
+        let wanted = bar_wanted(&store.settings);
+        if applied == Some(wanted) {
+            return;
+        }
+        let before = applied.replace(wanted);
+        // Off from the start: a bar started by hand is left alone.
+        if before.is_none() && !wanted.0 {
+            return;
+        }
+        apply_bar(wanted, before.is_some_and(|before| before.1 != wanted.1));
+    })
+    .detach();
+}
+
+fn bar_wanted(s: &settings::Settings) -> (bool, bool, bool) {
+    (s.bar, s.bar_hides_taskbar, s.bar && s.bar_autostart)
+}
+
+/// Whether the bar is running.
+pub(crate) fn bar_running() -> bool {
+    #[cfg(all(windows, not(test)))]
+    let running = crate::dock::running();
+    #[cfg(not(all(windows, not(test))))]
+    let running = false;
+    running
+}
+
+/// The bar on or off, as it shows: one running with the setting off counts as on.
+pub(crate) fn toggle_bar(cx: &mut App) {
+    let store = settings::SettingsStore::global(cx);
+    let on = !(store.read(cx).settings.bar || bar_running());
+    store.update(cx, |store, cx| store.update(|s| s.bar = on, cx));
+    // The setting may have said so already; the bar is brought in line either way.
+    apply_bar(bar_wanted(&store.read(cx).settings), false);
+}
+
+/// Starts or closes the bar and writes or removes its Startup shortcut. Background thread.
+fn apply_bar((on, hides_taskbar, autostart): (bool, bool, bool), restart: bool) {
+    #[cfg(all(windows, not(test)))]
+    explorer::spawn_thread("bar", move || {
+        let args = crate::dock::arguments(hides_taskbar);
+        if let Err(err) = platform::sys::set_bar_autostart(autostart, &args) {
+            log::warn!("bar: its startup shortcut was not updated: {err}");
+        }
+        crate::dock::apply(on, hides_taskbar, restart);
+    });
+    #[cfg(not(all(windows, not(test))))]
+    let _ = (on, hides_taskbar, autostart, restart);
 }
 
 /// "Add to the Start menu": when on, write the Start menu shortcut at every start (so it follows a
@@ -234,8 +295,8 @@ pub(crate) fn follow_takeover_setting(
         if !store.loaded {
             return;
         }
-        // Not in portable mode: it is the folder registration's half (#345).
-        let wanted = store.settings.folders_open_in_arke() && !paths::is_portable();
+        // Not in a portable copy that changes nothing: it is the folder registration's half (#345).
+        let wanted = store.settings.folders_open_in_arke() && paths::changes_system();
         platform::tray::set_takeover(wanted);
         let mut watcher = watcher.borrow_mut();
         if wanted && watcher.is_none() {

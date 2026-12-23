@@ -58,7 +58,19 @@ zip.workspace = true
 workspace = true
 features = [
     # The share panel (windows/share.rs)
+    "ApplicationModel",
     "ApplicationModel_DataTransfer",
+    # The bar's cards (windows/quick.rs, windows/toasts.rs): radios, notifications, volume, Wi-Fi
+    "Devices_Radios",
+    "Networking_NetworkOperators",
+    "Win32_Devices_Bluetooth",
+    "UI_Notifications",
+    "UI_Notifications_Management",
+    "Win32_Media_Audio",
+    "Win32_Media_Audio_Endpoints",
+    "Win32_NetworkManagement_Ndis",
+    "Win32_NetworkManagement_WiFi",
+    "Win32_System_Time",
     # PDF previews (Windows.Data.Pdf renders a page into an in-memory stream)
     "Data_Pdf",
     # Skip background update downloads on a metered connection (ConnectionCost)
@@ -97,6 +109,9 @@ features = [
     # Jump list titles (PKEY_Title)
     "Win32_Storage_EnhancedStorage",
     "Win32_Storage_FileSystem",
+    # The bar's window previews and the apps its windows belong to (windows/bar_apps.rs)
+    "Win32_Storage_Packaging_Appx",
+    "Win32_Storage_Xps",
     # Always keep on this device / free up space (CfSetPinState)
     "Win32_Storage_CloudFilters",
     "Win32_System_Com",
@@ -145,6 +160,8 @@ features = [
     "Wdk_System_Threading",
     # New windows of File Explorer's launcher, for "Open folders in Arke" (SetWinEventHook)
     "Win32_UI_Accessibility",
+    # The bar's night light (windows/quick.rs)
+    "Win32_UI_ColorSystem",
     # System image list (IImageList) for drag images
     "Win32_UI_Controls",
     # Problem reports: the monitors' scale and how Arke's window handles scaling (windows/system_report.rs)

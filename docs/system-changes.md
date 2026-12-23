@@ -57,7 +57,9 @@ of the same drive is followed: the registration names the new place at once. Pro
 administrator need the approval again for that place ("Fix" under the setting).
 
 **A portable copy** (with a `data` folder or a `portable` file next to it) never registers anything,
-and shows the setting off. When it starts and finds folders registered to an Arke exe that is gone,
+and shows the setting off, unless there is also a file named `integrar` next to its `arke.exe` (Arke
+Morfy): that copy may register folders, Win+E and the start with Windows like an installed one, while
+keeping its settings in its own folder. What follows is about a portable copy without that file. When it starts and finds folders registered to an Arke exe that is gone,
 or to itself (registered before it was made portable), it puts back what was there before, as
 `arke --restore-explorer` does, and turns that copy's setting off; another program's values and
 another copy of Arke that is still there are left alone.

@@ -554,6 +554,33 @@ pub(super) static ROWS: &[Row] = &[
     .windows()
     .holds(on_off!(keep_running)),
     Row::new(
+        (P::General, G::Startup, 40),
+        "bar",
+        "settings.bar",
+        startup::bar,
+    )
+    .words(&["taskbar", "dock"])
+    .windows()
+    .holds(on_off!(bar)),
+    Row::new(
+        (P::General, G::Startup, 41),
+        "bar-taskbar",
+        "settings.bar_hide_taskbar",
+        startup::bar_hides_taskbar,
+    )
+    .sub()
+    .windows()
+    .holds(on_off!(bar_hides_taskbar)),
+    Row::new(
+        (P::General, G::Startup, 42),
+        "bar-autostart",
+        "settings.bar_autostart",
+        startup::bar_autostart,
+    )
+    .sub()
+    .windows()
+    .holds(on_off!(bar_autostart)),
+    Row::new(
         (P::General, G::Data, 10),
         "backup",
         "backup.title",
@@ -1332,7 +1359,7 @@ pub(super) static ROWS: &[Row] = &[
         "settings.portable",
         general::portable_note,
     )
-    .when(|_| crate::paths::is_portable()),
+    .when(|_| !crate::paths::changes_system()),
     Row::new(
         (P::Integration, G::WindowsShell, 10),
         "takeover",

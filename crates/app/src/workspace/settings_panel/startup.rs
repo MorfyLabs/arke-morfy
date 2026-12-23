@@ -28,7 +28,7 @@ pub(in crate::workspace) const START_MENU_TITLE: &str = if cfg!(windows) {
 
 /// `row`, dimmed in a portable copy.
 fn unless_portable(row: AnyElement) -> AnyElement {
-    needs(!crate::paths::is_portable(), row)
+    needs(crate::paths::changes_system(), row)
 }
 
 pub(super) fn autostart(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
@@ -40,6 +40,40 @@ pub(super) fn autostart(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElem
             st.autostart = !st.autostart;
         }),
     ))
+}
+
+/// The bar: on as it shows, so that one started by hand can be turned off here.
+pub(super) fn bar(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    let on = p.s.bar || crate::follow_settings::bar_running();
+    card(
+        Icon::WindowStart,
+        t!("settings.bar"),
+        Some(t!("settings.bar_desc")),
+        crate::components::Switch::new("bar", on)
+            .key_stop()
+            .on_toggle(|_, _, cx| crate::follow_settings::toggle_bar(cx))
+            .into_any_element(),
+    )
+}
+
+pub(super) fn bar_hides_taskbar(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    sub_row_with(
+        t!("settings.bar_hide_taskbar"),
+        Some(t!("settings.bar_hide_taskbar_desc")),
+        switch("bar-taskbar", p.s.bar_hides_taskbar, |st| {
+            st.bar_hides_taskbar = !st.bar_hides_taskbar;
+        }),
+    )
+}
+
+pub(super) fn bar_autostart(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    sub_row_with(
+        t!("settings.bar_autostart"),
+        Some(t!("settings.bar_autostart_desc")),
+        switch("bar-autostart", p.s.bar_autostart, |st| {
+            st.bar_autostart = !st.bar_autostart;
+        }),
+    )
 }
 
 pub(super) fn tray_icon(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
@@ -135,7 +169,7 @@ pub(super) fn takeover(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyElem
     // A portable copy never opens folders in Arke, whatever its settings file says (one copied
     // from a copy that wasn't portable may say on): shown off, so the dimmed switch never looks
     // on with no way to turn it off.
-    let portable = crate::paths::is_portable();
+    let portable = !crate::paths::changes_system();
     let active = p.s.folders_open_in_arke() && !portable;
     let row = card(
         Icon::Folder,
@@ -221,7 +255,7 @@ pub(super) fn win_e(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement 
         // (#34). The choice is kept for when folders open in Arke again.
         switch_usable(
             "win-e",
-            p.s.win_e_opens_arke && p.s.open_folders_in_arke && !crate::paths::is_portable(),
+            p.s.win_e_opens_arke && p.s.open_folders_in_arke && crate::paths::changes_system(),
             usable,
             |st| {
                 st.win_e_opens_arke = !(st.win_e_opens_arke && st.open_folders_in_arke);

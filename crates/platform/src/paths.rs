@@ -145,6 +145,17 @@ pub fn is_portable() -> bool {
     portable_dir().is_some()
 }
 
+/// Whether this copy may change how the system opens folders: an installed one may, and a
+/// portable one only when an `integrar` file next to it says so (Arke Morfy's own copy, which
+/// takes File Explorer's place while keeping its settings to itself).
+pub fn changes_system() -> bool {
+    !is_portable()
+        || std::env::current_exe()
+            .ok()
+            .and_then(|exe| exe.parent().map(|dir| dir.join("integrar").is_file()))
+            .unwrap_or(false)
+}
+
 /// `exe_dir\data` when `exe_dir` has a `data` folder or a `portable` marker file.
 pub fn detect_portable(exe_dir: &Path) -> Option<PathBuf> {
     let data = exe_dir.join(PORTABLE_DATA_DIR);

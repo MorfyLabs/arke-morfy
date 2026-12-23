@@ -1489,6 +1489,142 @@ pub fn explorer_field() -> Rgba {
     hex(if is_dark() { 0x393939 } else { WHITE })
 }
 
+/// The look of Arke Morfy's bar (`arke.exe --bar`): its islands, Start menu and tooltips. Its own
+/// tokens, since it sits on the desktop and not in a window of Arke's.
+pub mod bar {
+    use gpui::{BoxShadow, Hsla, Pixels, Rgba, point, px};
+
+    use super::hex;
+
+    /// The islands' corners.
+    pub const R_GLASS: f32 = 15.;
+    /// The corners of a card and of the Start menu.
+    pub const R_CARD: f32 = 16.;
+    /// The corners of a button on the glass.
+    pub const R_BUTTON: f32 = 8.;
+    /// The corners of a tooltip.
+    pub const R_TIP: f32 = 7.;
+    /// Fully round ends.
+    pub const R_ROUND: f32 = 999.;
+
+    /// The keyboard's language by the clock.
+    pub fn fs_tiny() -> Pixels {
+        px(10.)
+    }
+
+    /// The clock, the tooltips and the names under icons and tiles.
+    pub fn fs_small() -> Pixels {
+        px(11.)
+    }
+
+    /// The text of the cards and the menu.
+    pub fn fs_text() -> Pixels {
+        px(12.)
+    }
+
+    /// A card's title.
+    pub fn fs_title() -> Pixels {
+        px(13.)
+    }
+
+    /// The glyphs by the clock.
+    pub fn fs_glyph() -> Pixels {
+        px(13.)
+    }
+
+    /// The glyphs of a card's tiles and rows.
+    pub fn fs_tile() -> Pixels {
+        px(16.)
+    }
+
+    /// The colors of the bar in one of the two themes.
+    #[derive(Clone, Copy)]
+    pub struct Colors {
+        /// The islands' tint over what is behind them; its alpha is how much it covers.
+        pub glass: Rgba,
+        /// The same for the cards, the Start menu and the tooltips, which cover more.
+        pub panel: Rgba,
+        /// The glass's edge.
+        pub edge: Rgba,
+        /// Text and glyphs.
+        pub text: Rgba,
+        /// Quieter text, and the line under an open program.
+        pub dim: Rgba,
+        /// What the pointer is over.
+        pub hover: Rgba,
+        /// A tile or a row of a card that is off.
+        pub tile: Rgba,
+        /// Windows' accent: what is on, and the line under the program in front.
+        pub accent: Rgba,
+        /// Text and glyphs on the accent.
+        pub on_accent: Rgba,
+        /// The empty part of a slider.
+        pub track: Rgba,
+    }
+
+    fn with_alpha(color: u32, a: f32) -> Rgba {
+        Rgba { a, ..hex(color) }
+    }
+
+    /// `color` with `white` of the way to white.
+    fn lighter(color: Rgba, white: f32) -> Rgba {
+        let mix = |c: f32| c + (1. - c) * white;
+        Rgba {
+            r: mix(color.r),
+            g: mix(color.g),
+            b: mix(color.b),
+            a: color.a,
+        }
+    }
+
+    /// The bar's colors, light or dark as Windows asks, with its accent (`0xRRGGBB`).
+    pub fn colors(light: bool, accent: Option<u32>) -> Colors {
+        let accent = hex(accent.unwrap_or(0x0078d4));
+        if light {
+            Colors {
+                glass: with_alpha(0xf6f8fa, 0.62),
+                panel: with_alpha(0xf8f9fb, 0.90),
+                edge: with_alpha(0x000000, 0.09),
+                text: hex(0x14181b),
+                dim: hex(0x55606a),
+                hover: with_alpha(0x000000, 0.06),
+                tile: with_alpha(0xffffff, 0.70),
+                accent,
+                on_accent: hex(0xffffff),
+                track: with_alpha(0x000000, 0.28),
+            }
+        } else {
+            Colors {
+                glass: with_alpha(0x1c2226, 0.55),
+                panel: with_alpha(0x202428, 0.88),
+                edge: with_alpha(0xffffff, 0.12),
+                text: hex(0xf2f4f5),
+                dim: hex(0xaab4ba),
+                hover: with_alpha(0xffffff, 0.09),
+                tile: with_alpha(0xffffff, 0.07),
+                accent: lighter(accent, 0.42),
+                on_accent: hex(0x0b1013),
+                track: with_alpha(0xffffff, 0.42),
+            }
+        }
+    }
+
+    /// Start's mark: its square, its dots and the dot in the middle.
+    pub fn start_colors() -> (Rgba, Rgba, Rgba) {
+        (hex(0x20272c), hex(0xffffff), hex(0xff8a1f))
+    }
+
+    /// The shadow under the glass.
+    pub fn shadow() -> Vec<BoxShadow> {
+        vec![BoxShadow {
+            color: Hsla::from(with_alpha(0x000000, 0.28)),
+            offset: point(px(0.), px(5.)),
+            blur_radius: px(16.),
+            spread_radius: px(0.),
+            inset: false,
+        }]
+    }
+}
 /// The window is drawn with File Explorer's own colors and sizes; the app turns it on at startup.
 static EXPLORER_LOOK: AtomicBool = AtomicBool::new(false);
 

@@ -175,6 +175,16 @@ fn set_autostart(on: bool) -> Result<(), ShellError> {
     set_shortcut(&autostart_shortcut(&appdata()?), on, "--background")
 }
 
+/// Creates or removes the Startup folder shortcut of the bar (`dock.rs`). A file of its own, so
+/// that it goes by the bar's setting alone. Background thread.
+#[cfg(not(test))]
+pub(crate) fn set_bar_autostart(on: bool, args: &str) -> Result<(), ShellError> {
+    let shortcut = start_menu_programs(&appdata()?)
+        .join("Startup")
+        .join("Arke Morfy Bar.lnk");
+    set_shortcut(&shortcut, on, args)
+}
+
 /// Creates or removes the Start menu shortcut to this exe. Rewritten on every start while on, so
 /// it follows a moved exe. Just a file in the profile, no registry. Background thread.
 fn set_start_menu(on: bool) -> Result<(), ShellError> {

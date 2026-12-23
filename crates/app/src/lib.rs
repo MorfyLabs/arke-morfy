@@ -89,6 +89,8 @@ mod crashlog;
 #[cfg(feature = "demo-devices")]
 mod demo_phone;
 mod disk_turns;
+#[cfg(all(windows, not(test)))]
+mod dock;
 mod drive_check;
 mod droppable;
 mod explorer;
@@ -269,6 +271,16 @@ pub fn run() -> std::process::ExitCode {
             }
         };
         return run_api_cli(json.trim());
+    }
+    // Arke Morfy's bar, a process of its own beside Arke's windows.
+    #[cfg(all(windows, not(test)))]
+    if args.get(1).map(String::as_str) == Some(dock::ARG) {
+        theme::set_explorer_look();
+        return dock::run(&args);
+    }
+    #[cfg(all(windows, not(test)))]
+    if args.get(1).map(String::as_str) == Some(dock::GUARD_ARG) {
+        return dock::guard(&args);
     }
     // The platform's own one-shot helpers (on Windows a Browse button's file dialog, and whether
     // the shell reaches Arke's folder-open COM class).
@@ -636,6 +648,7 @@ fn app_main(mut args: Args) {
         let api_queue = start_api(cx, &services);
         if bench.is_none() {
             follow_drive_removals(cx, &services);
+            follow_settings::follow_bar_setting(&store, cx);
         }
         if resident && bench.is_none() {
             install_tray(cx, &services, &store);

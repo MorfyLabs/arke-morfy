@@ -74,6 +74,8 @@ pub(crate) use super::port::sys::{
 };
 #[cfg(windows)]
 pub(crate) use super::windows::menu::keyboard_cues_always;
+#[cfg(all(windows, not(test)))]
+pub(crate) use super::windows::set_bar_autostart;
 #[cfg(windows)]
 pub(crate) use super::windows::{
     double_click_time, mouse_hover_time, move_cursor_to, pointer_is_touch_or_pen,
@@ -418,6 +420,9 @@ pub(crate) use super::windows::process::{in_helper_job, process_alive};
 pub(crate) use super::windows::icons::{
     display_name as shell_display_name, file_icon as shell_file_icon,
 };
+// The bar (`dock.rs`): the other programs' windows and the strip of screen it takes.
+#[cfg(all(windows, not(test)))]
+pub(crate) use arke_platform::windows::{bar_apps, bar_files, bar_tray, dock, quick, toasts};
 
 // Thumbnails made in this process (`thumb_host.rs` runs these in its helper process): a video's,
 // as the system's file manager shows it, and a PDF page. Test builds fake what the host makes.

@@ -351,6 +351,18 @@ impl Explorer {
                     |this, w, cx| this.show_properties(&ShowProperties, w, cx),
                 ),
                 Self::frame_menu_row(
+                    "more-bar",
+                    // Ticked while the bar is there.
+                    if crate::follow_settings::bar_running() {
+                        "\u{E73E}"
+                    } else {
+                        "\u{E90E}"
+                    },
+                    t!("bar.toggle"),
+                    cx,
+                    |_, _, cx| crate::follow_settings::toggle_bar(cx),
+                ),
+                Self::frame_menu_row(
                     "more-options",
                     "\u{E713}",
                     t!("cmd.open_settings"),

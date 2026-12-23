@@ -3,6 +3,9 @@
 //! the plain system queries are here.
 
 pub mod app_id;
+pub mod bar_apps;
+pub mod bar_files;
+pub mod bar_tray;
 pub(crate) mod bin_evict;
 pub(crate) mod bin_usage;
 pub mod bitlocker;
@@ -11,6 +14,7 @@ pub mod devnotify;
 pub mod diagnostics;
 pub mod disk_seeks;
 pub mod dll;
+pub mod dock;
 pub mod dragimage;
 pub mod e_hook;
 pub mod eject;
@@ -47,6 +51,7 @@ pub(crate) mod power;
 pub mod process;
 pub mod program_drop;
 pub(crate) mod purge;
+pub mod quick;
 pub mod quick_access;
 pub mod recycle;
 pub mod redirection_guard;
@@ -61,6 +66,7 @@ pub mod takeover;
 pub mod taskbar_progress;
 pub mod text;
 pub mod to_explorer;
+pub mod toasts;
 pub mod tray;
 pub mod video;
 pub mod viewsite;

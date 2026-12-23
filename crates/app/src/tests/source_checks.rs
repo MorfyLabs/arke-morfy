@@ -269,6 +269,15 @@ fn code_stays_in_its_layer() {
 
 /// The controls that stay local ("file function"), each with why it isn't a component.
 const STAYS_LOCAL: &[&str] = &[
+    // The bar is a program of its own, drawn as the Windows taskbar's flyouts are: glass cards
+    // and tiles the app's components don't have.
+    "dock.rs card",
+    "dock/downloads.rs downloads_card",
+    "dock/notices_card.rs notices_card",
+    "dock/notices_card.rs small_button",
+    "dock/quick_card.rs button",
+    "dock/quick_card.rs quick_card",
+    "dock/quick_card.rs radio_switch",
     // A row of the File Explorer command bar's menus: a system glyph and its name, without the
     // context menu's keys, icons column and submenus.
     "explorer/win_frame.rs frame_menu_row",
