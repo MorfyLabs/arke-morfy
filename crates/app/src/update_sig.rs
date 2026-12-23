@@ -15,7 +15,10 @@ use minisign_verify::{PublicKey, Signature};
 
 /// This project's update keys (minisign public keys). While a key is being replaced, the old and the new
 /// one are both here for a few releases.
-const KEYS: [&str; 1] = ["RWREcSFFlByzJ+SetV0uwIXLJOBBAgEGjFydGkrW5mbkKB6iw6WXq1JU"];
+const KEYS: [&str; 2] = [
+    "RWREcSFFlByzJ+SetV0uwIXLJOBBAgEGjFydGkrW5mbkKB6iw6WXq1JU",
+    "RWTNnmk8yQDSIfbdZkIx5iebYFUaBprFzaXTBObiIAKd2j3VyFe4XF5R",
+];
 
 /// Why a download wasn't accepted.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]

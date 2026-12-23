@@ -150,6 +150,12 @@ pub(super) fn uninstall(_: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyEle
 }
 
 /// About header: the app mark, the name and the version. The only place the version is shown.
+/// What `0.14.2-morfy.1` means, in words: the Arke it is based on and Arke Morfy's own build.
+fn morfy_version_line() -> Option<String> {
+    let (arke, build) = crate::build_info::VERSION.split_once("-morfy.")?;
+    Some(t!("settings.morfy_version_line", arke = arke, build = build).into_owned())
+}
+
 fn about_header() -> AnyElement {
     div()
         .pt(theme::s_8())
@@ -191,6 +197,12 @@ fn about_header() -> AnyElement {
                             .into_owned(),
                         )),
                 )
+                .children(morfy_version_line().map(|line| {
+                    div()
+                        .text_size(theme::fs_13())
+                        .text_color(theme::text_muted())
+                        .child(readable(line))
+                }))
                 .child(about_legal())
                 .child(about_star()),
         )

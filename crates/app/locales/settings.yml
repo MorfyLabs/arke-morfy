@@ -7470,3 +7470,73 @@ settings.search_default_arke:
   it: File di Arke
   pl: Pliki samego Arke
   uk: Власні файли Arke
+
+settings.page_morfy:
+  en: "Morfy Config"
+  zh-TW: "Morfy Config"
+  zh-CN: "Morfy Config"
+  de: "Morfy Config"
+  es: "Morfy Config"
+  pt-BR: "Morfy Config"
+  ja: "Morfy Config"
+  ru: "Morfy Config"
+  fr: "Morfy Config"
+  ko: "Morfy Config"
+  th: "Morfy Config"
+  vi: "Morfy Config"
+
+settings.group_morfy_explorer:
+  en: "File Explorer"
+  zh-TW: "檔案總管"
+  zh-CN: "文件资源管理器"
+  de: "Datei-Explorer"
+  es: "Explorador de archivos"
+  pt-BR: "Explorador de Arquivos"
+  ja: "エクスプローラー"
+  ru: "Проводник"
+  fr: "Explorateur de fichiers"
+  ko: "파일 탐색기"
+  th: "File Explorer"
+  vi: "File Explorer"
+
+settings.morfy_default:
+  en: "Use Arke instead of File Explorer"
+  zh-TW: "用 Arke 取代檔案總管"
+  zh-CN: "用 Arke 代替文件资源管理器"
+  de: "Arke statt Datei-Explorer verwenden"
+  es: "Usar Arke en lugar del Explorador de archivos"
+  pt-BR: "Usar o Arke no lugar do Explorador de Arquivos"
+  ja: "エクスプローラーの代わりに Arke を使う"
+  ru: "Использовать Arke вместо Проводника"
+  fr: "Utiliser Arke à la place de l’Explorateur"
+  ko: "파일 탐색기 대신 Arke 사용"
+  th: "ใช้ Arke แทน File Explorer"
+  vi: "Dùng Arke thay cho File Explorer"
+
+settings.morfy_default_desc:
+  en: "Folders and Win+E open in Arke, which starts with Windows and stays in the background. The desktop and Open/Save dialogs remain Windows'."
+  zh-TW: "資料夾和 Win+E 會在 Arke 開啟；Arke 隨 Windows 啟動並在背景執行。桌面與開啟/儲存對話方塊仍由 Windows 提供。"
+  zh-CN: "文件夹和 Win+E 会在 Arke 中打开；Arke 随 Windows 启动并在后台运行。桌面和打开/保存对话框仍由 Windows 提供。"
+  de: "Ordner und Win+E öffnen sich in Arke, das mit Windows startet und im Hintergrund bleibt. Desktop und Öffnen/Speichern-Dialoge bleiben die von Windows."
+  es: "Las carpetas y Win+E se abren en Arke, que se inicia con Windows y queda en segundo plano. El escritorio y los diálogos Abrir/Guardar siguen siendo de Windows."
+  pt-BR: "Pastas e Win+E abrem no Arke, que inicia com o Windows e fica em segundo plano. A área de trabalho e as janelas de abrir e salvar continuam sendo do Windows."
+  ja: "フォルダーと Win+E は Arke で開きます。Arke は Windows と同時に起動して常駐します。デスクトップと開く/保存ダイアログは Windows のままです。"
+  ru: "Папки и Win+E открываются в Arke, который запускается вместе с Windows и остаётся в фоне. Рабочий стол и окна открытия и сохранения остаются от Windows."
+  fr: "Les dossiers et Win+E s’ouvrent dans Arke, qui démarre avec Windows et reste en arrière-plan. Le bureau et les boîtes Ouvrir/Enregistrer restent ceux de Windows."
+  ko: "폴더와 Win+E가 Arke에서 열립니다. Arke는 Windows와 함께 시작해 백그라운드에서 실행됩니다. 바탕 화면과 열기/저장 창은 Windows 그대로입니다."
+  th: "โฟลเดอร์และ Win+E จะเปิดใน Arke ซึ่งเริ่มพร้อม Windows และทำงานอยู่เบื้องหลัง เดสก์ท็อปและกล่องเปิด/บันทึกยังเป็นของ Windows"
+  vi: "Thư mục và Win+E mở trong Arke, ứng dụng khởi động cùng Windows và chạy nền. Màn hình nền và hộp thoại Mở/Lưu vẫn là của Windows."
+
+settings.morfy_version_line:
+  en: "Based on Arke %{arke}, Arke Morfy build %{build}"
+  zh-TW: "基於 Arke %{arke}，Arke Morfy 組建 %{build}"
+  zh-CN: "基于 Arke %{arke}，Arke Morfy 构建 %{build}"
+  de: "Basiert auf Arke %{arke}, Arke-Morfy-Build %{build}"
+  es: "Basado en Arke %{arke}, compilación %{build} de Arke Morfy"
+  pt-BR: "Baseado no Arke %{arke}, build %{build} do Arke Morfy"
+  ja: "Arke %{arke} ベース、Arke Morfy ビルド %{build}"
+  ru: "На основе Arke %{arke}, сборка Arke Morfy %{build}"
+  fr: "Basé sur Arke %{arke}, build %{build} d’Arke Morfy"
+  ko: "Arke %{arke} 기반, Arke Morfy 빌드 %{build}"
+  th: "อิงจาก Arke %{arke} บิลด์ Arke Morfy %{build}"
+  vi: "Dựa trên Arke %{arke}, bản dựng Arke Morfy %{build}"

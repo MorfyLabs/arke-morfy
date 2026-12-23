@@ -60,9 +60,20 @@ impl Version {
     /// Channel of this version (from the pre-release tag).
     pub(crate) fn channel(&self) -> Channel {
         match self.pre.first().map(String::as_str) {
-            None => Channel::Stable,
+            None | Some("morfy") => Channel::Stable,
             Some("rc") => Channel::Rc,
             Some(_) => Channel::Nightly,
+        }
+    }
+}
+
+impl Version {
+    /// The Arke Morfy build of `0.14.2-morfy.3` (3). Such a version names the Arke it is based on,
+    /// then this project's own build.
+    fn morfy_build(&self) -> Option<u64> {
+        match self.pre.as_slice() {
+            [tag, build] if tag == "morfy" => build.parse().ok(),
+            _ => None,
         }
     }
 }
@@ -75,29 +86,34 @@ impl PartialOrd for Version {
 
 impl Ord for Version {
     fn cmp(&self, other: &Self) -> Ordering {
-        self.core.cmp(&other.core).then_with(|| {
-            // No pre-release tag ranks higher; otherwise compare segment by segment (numbers
-            // numerically).
-            match (self.pre.is_empty(), other.pre.is_empty()) {
-                (true, true) => Ordering::Equal,
-                (true, false) => Ordering::Greater,
-                (false, true) => Ordering::Less,
-                (false, false) => {
-                    for (a, b) in self.pre.iter().zip(&other.pre) {
-                        let order = match (a.parse::<u64>(), b.parse::<u64>()) {
-                            (Ok(x), Ok(y)) => x.cmp(&y),
-                            (Ok(_), Err(_)) => Ordering::Less,
-                            (Err(_), Ok(_)) => Ordering::Greater,
-                            (Err(_), Err(_)) => a.cmp(b),
-                        };
-                        if order != Ordering::Equal {
-                            return order;
+        // Morfy builds go by their own number, and are newer than the releases from before them
+        // (0.15.0 and 0.15.1), whatever Arke version they name.
+        let build = self.morfy_build().cmp(&other.morfy_build());
+        build
+            .then_with(|| self.core.cmp(&other.core))
+            .then_with(|| {
+                // No pre-release tag ranks higher; otherwise compare segment by segment (numbers
+                // numerically).
+                match (self.pre.is_empty(), other.pre.is_empty()) {
+                    (true, true) => Ordering::Equal,
+                    (true, false) => Ordering::Greater,
+                    (false, true) => Ordering::Less,
+                    (false, false) => {
+                        for (a, b) in self.pre.iter().zip(&other.pre) {
+                            let order = match (a.parse::<u64>(), b.parse::<u64>()) {
+                                (Ok(x), Ok(y)) => x.cmp(&y),
+                                (Ok(_), Err(_)) => Ordering::Less,
+                                (Err(_), Ok(_)) => Ordering::Greater,
+                                (Err(_), Err(_)) => a.cmp(b),
+                            };
+                            if order != Ordering::Equal {
+                                return order;
+                            }
                         }
+                        self.pre.len().cmp(&other.pre.len())
                     }
-                    self.pre.len().cmp(&other.pre.len())
                 }
-            }
-        })
+            })
     }
 }
 
@@ -1958,6 +1974,10 @@ mod tests {
         assert_eq!(v("0.2.0").channel(), Channel::Stable);
         assert_eq!(v("0.2.0-nightly.1").channel(), Channel::Nightly);
         assert!(Version::parse("garbage").is_none());
+        assert!(v("0.14.2-morfy.3") > v("0.15.1"));
+        assert!(v("0.14.2-morfy.4") > v("0.14.2-morfy.3"));
+        assert!(v("0.15.0-morfy.4") > v("0.14.2-morfy.3"));
+        assert_eq!(v("0.14.2-morfy.3").channel(), Channel::Stable);
     }
 
     #[test]

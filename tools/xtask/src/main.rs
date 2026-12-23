@@ -304,6 +304,12 @@ fn cargo_toml() -> PathBuf {
 
 /// Workspace version (`[workspace.package] version`).
 fn current_version() -> Result<(u64, u64, u64)> {
+    let text = current_version_text()?;
+    parse_triple(text.split('-').next().unwrap_or_default())
+}
+
+/// The version as written, with Arke Morfy's build (`0.14.2-morfy.3`).
+fn current_version_text() -> Result<String> {
     let path = cargo_toml();
     let text =
         std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
@@ -311,7 +317,7 @@ fn current_version() -> Result<(u64, u64, u64)> {
         .lines()
         .find(|l| l.trim_start().starts_with("version = \""))
         .context("no version found in Cargo.toml")?;
-    parse_triple(line.split('"').nth(1).unwrap_or_default())
+    Ok(line.split('"').nth(1).unwrap_or_default().to_owned())
 }
 
 fn parse_triple(v: &str) -> Result<(u64, u64, u64)> {
@@ -501,7 +507,7 @@ fn release_version(channel: &str, args: &[String]) -> Result<String> {
                 "{} unused changesets: run cargo xtask version before a stable release",
                 changes.len()
             );
-            Ok(fmt_triple(current_version()?))
+            current_version_text()
         }
         "rc" => {
             let next = fmt_triple(next_version(&changes)?);
@@ -2095,7 +2101,7 @@ mod tests {
 
     #[test]
     fn finds_the_update_key_built_into_arke() {
-        assert_eq!(arke_keys().unwrap().len(), 1);
+        assert_eq!(arke_keys().unwrap().len(), 2);
     }
 
     /// A key Arke doesn't know stops the release before anything is uploaded.

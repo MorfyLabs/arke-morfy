@@ -37,6 +37,7 @@ pub(super) enum PageId {
     ContextMenu,
     Shortcuts,
     Integration,
+    Morfy,
     About,
 }
 
@@ -56,7 +57,7 @@ pub(super) struct PageDef {
 
 /// The categories, in the order the list shows them; a line goes before the last one, which is
 /// about Arke rather than a setting.
-pub(super) const PAGES: [PageDef; 11] = [
+pub(super) const PAGES: [PageDef; 12] = [
     PageDef {
         id: PageId::General,
         title: "settings.page_general",
@@ -108,6 +109,11 @@ pub(super) const PAGES: [PageDef; 11] = [
         icon: Icon::WindowStart,
     },
     PageDef {
+        id: PageId::Morfy,
+        title: "settings.page_morfy",
+        icon: Icon::Bolt,
+    },
+    PageDef {
         id: PageId::About,
         title: "settings.about",
         icon: Icon::Info,
@@ -143,6 +149,8 @@ pub(super) enum GroupId {
     IntegrationNote,
     WindowsShell,
     Programs,
+    MorfyExplorer,
+    MorfyBar,
     AboutHead,
     AboutRows,
     AboutAdvanced,
@@ -321,6 +329,12 @@ pub(super) static GROUPS: &[GroupDef] = &[
         PageId::Integration,
         Some("settings.group_programs"),
     ),
+    GroupDef::boxed(
+        GroupId::MorfyExplorer,
+        PageId::Morfy,
+        Some("settings.group_morfy_explorer"),
+    ),
+    GroupDef::boxed(GroupId::MorfyBar, PageId::Morfy, Some("settings.bar")),
     GroupDef::bare(GroupId::AboutHead, PageId::About),
     GroupDef::boxed(GroupId::AboutRows, PageId::About, None),
     GroupDef::boxed(
@@ -553,33 +567,6 @@ pub(super) static ROWS: &[Row] = &[
     .words(&["background"])
     .windows()
     .holds(on_off!(keep_running)),
-    Row::new(
-        (P::General, G::Startup, 40),
-        "bar",
-        "settings.bar",
-        startup::bar,
-    )
-    .words(&["taskbar", "dock"])
-    .windows()
-    .holds(on_off!(bar)),
-    Row::new(
-        (P::General, G::Startup, 41),
-        "bar-taskbar",
-        "settings.bar_hide_taskbar",
-        startup::bar_hides_taskbar,
-    )
-    .sub()
-    .windows()
-    .holds(on_off!(bar_hides_taskbar)),
-    Row::new(
-        (P::General, G::Startup, 42),
-        "bar-autostart",
-        "settings.bar_autostart",
-        startup::bar_autostart,
-    )
-    .sub()
-    .windows()
-    .holds(on_off!(bar_autostart)),
     Row::new(
         (P::General, G::Data, 10),
         "backup",
@@ -1419,6 +1406,42 @@ pub(super) static ROWS: &[Row] = &[
         files::external_copy,
     )
     .holds(plain!(external_copy, |s| command_words(&s.external_copy))),
+    // Morfy Config.
+    Row::new(
+        (P::Morfy, G::MorfyExplorer, 10),
+        "morfy-default",
+        "settings.morfy_default",
+        startup::morfy_default,
+    )
+    .words(&["file explorer", "default"])
+    .windows(),
+    Row::new(
+        (P::Morfy, G::MorfyBar, 10),
+        "bar",
+        "settings.bar",
+        startup::bar,
+    )
+    .words(&["taskbar", "dock"])
+    .windows()
+    .holds(on_off!(bar)),
+    Row::new(
+        (P::Morfy, G::MorfyBar, 11),
+        "bar-taskbar",
+        "settings.bar_hide_taskbar",
+        startup::bar_hides_taskbar,
+    )
+    .sub()
+    .windows()
+    .holds(on_off!(bar_hides_taskbar)),
+    Row::new(
+        (P::Morfy, G::MorfyBar, 12),
+        "bar-autostart",
+        "settings.bar_autostart",
+        startup::bar_autostart,
+    )
+    .sub()
+    .windows()
+    .holds(on_off!(bar_autostart)),
     // About and updates.
     Row::new(
         (P::About, G::AboutHead, 10),

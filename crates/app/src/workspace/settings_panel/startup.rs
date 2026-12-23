@@ -42,6 +42,33 @@ pub(super) fn autostart(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElem
     ))
 }
 
+/// Morfy Config's one switch for using Arke instead of File Explorer: folders and Win+E open in
+/// Arke, which starts with Windows and stays in the background to answer.
+pub(super) fn morfy_default(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyElement {
+    let portable = !crate::paths::changes_system();
+    let on = !portable
+        && p.s.keep_running
+        && p.s.autostart
+        && p.s.open_folders_in_arke
+        && p.s.win_e_opens_arke;
+    let row = card(
+        Icon::Folder,
+        t!("settings.morfy_default"),
+        Some(t!("settings.morfy_default_desc")),
+        switch("morfy-default", on, |st| {
+            let on =
+                st.keep_running && st.autostart && st.open_folders_in_arke && st.win_e_opens_arke;
+            st.open_folders_in_arke = !on;
+            st.win_e_opens_arke = !on;
+            if !on {
+                st.keep_running = true;
+                st.autostart = true;
+            }
+        }),
+    );
+    unless_portable(admin_line(row, on, cx))
+}
+
 /// The bar: on as it shows, so that one started by hand can be turned off here.
 pub(super) fn bar(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
     let on = p.s.bar || crate::follow_settings::bar_running();
