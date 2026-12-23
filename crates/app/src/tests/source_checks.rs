@@ -269,6 +269,9 @@ fn code_stays_in_its_layer() {
 
 /// The controls that stay local ("file function"), each with why it isn't a component.
 const STAYS_LOCAL: &[&str] = &[
+    // A row of the File Explorer command bar's menus: a system glyph and its name, without the
+    // context menu's keys, icons column and submenus.
+    "explorer/win_frame.rs frame_menu_row",
     // The layout editor's choices of the pane bar's states: one stop of its own keyboard walk
     // each (the editor takes every key), lit by its cursor, not focusable controls.
     "workspace/edit_layout.rs chip",
@@ -783,6 +786,12 @@ fn every_file_drop_asks_the_drop_policy() {
 /// first kind is only for drags that carry no files, which reorder something.
 const DROPS: &[(&str, usize, usize, &str)] = &[
     (
+        "workspace/sidebar/explorer_list.rs",
+        0,
+        1,
+        "a folder or a drive of File Explorer's navigation pane",
+    ),
+    (
         "explorer/columns.rs",
         0,
         1,
@@ -936,6 +945,18 @@ fn every_place_that_takes_a_drop_is_listed() {
 /// not drawn, or drawn and changed only in ways that redraw what shows it. Keys are
 /// `path NAME`; a key covers every static of that name in the file.
 const SHARED_STATE: &[(&str, &str)] = &[
+    (
+        "shell_icons.rs CACHE",
+        "Windows' icons, read in the background; an arrival redraws every window (WINDOW_REFRESHES)",
+    ),
+    (
+        "shell_icons.rs FOLDER",
+        "the plain folder's icon, read once; its arrival redraws every window",
+    ),
+    (
+        "shell_icons.rs NAMES",
+        "Windows' names for folders, read in the background; an arrival redraws every window",
+    ),
     (
         "api.rs WINDOWS",
         "what the integration API reports of each window; never drawn",
@@ -2630,6 +2651,11 @@ fn the_remote_shell_keeps_other_paths_from_the_system() {
 /// drawn, or state no view can follow. Everything else changes a store or a global through `cx`,
 /// and the views that draw it follow it (`redraw::follow`).
 const WINDOW_REFRESHES: &[(&str, usize, &str)] = &[
+    (
+        "shell_icons.rs",
+        3,
+        "a Windows icon or name arrived: any window's tabs, list or navigation pane may draw it",
+    ),
     (
         "follow_settings.rs",
         2,

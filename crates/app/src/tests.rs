@@ -49,6 +49,7 @@ mod drive_check;
 mod edit_layout;
 mod elevate;
 mod expanded_more_options;
+mod explorer_look;
 mod external_programs;
 mod extract_queue;
 mod extract_undo;

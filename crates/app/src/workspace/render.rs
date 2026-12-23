@@ -369,6 +369,14 @@ impl Render for Workspace {
     }
 }
 
+/// What the window shows under its tabs, for the rows it draws across its width.
+#[derive(Clone, Copy)]
+enum Shown {
+    Folder,
+    Home,
+    Page,
+}
+
 /// How far the window's status bar reaches past the window's left, right and bottom edges, into
 /// the invisible resize border Windows counts as part of the window.
 const STATUS_REACH: f32 = 24.;
@@ -376,6 +384,7 @@ const STATUS_REACH: f32 = 24.;
 impl Workspace {
     /// The window under its overlays: the sidebar's column and what the active tab shows (a
     /// page, or the panes), with the tabs over it when they are in the title bar.
+    #[expect(clippy::too_many_lines, reason = "one view, built top to bottom")]
     fn render_body(
         &self,
         start_clock: crate::explorer::StartClock,
@@ -394,19 +403,29 @@ impl Workspace {
             .flex()
             .flex_col()
             .child(self.sidebar.clone());
+        // As File Explorer: the address, command and status rows run across the whole window.
+        let framed = theme::explorer_look()
+            && Self::tabs_in_title(cx)
+            && !self.tabs[self.active].is_split()
+            && !crate::layout::marks::on();
+        let mut shown = Shown::Page;
         // Settings and Recycle Bin pages replace the panes; the sidebar stays.
         let content = match self.render_settings_page(window, cx) {
             Some(page) => self.over_covered_pane(page, cx),
             None => match self.render_recycle_page(window, cx) {
                 Some(page) => self.over_covered_pane(page, cx),
-                None => match self.render_home_page(window, cx) {
-                    Some(page) => page,
+                None => match self.render_home_page(framed, window, cx) {
+                    Some(page) => {
+                        shown = Shown::Home;
+                        page
+                    }
                     None => {
                         if let Some(page) = self.render_whats_new_page(window, cx) {
                             self.over_covered_pane(page, cx)
                         } else if let Some(page) = self.render_welcome_page(window, cx) {
                             self.over_covered_pane(page, cx)
                         } else {
+                            shown = Shown::Folder;
                             self.hand_start_clock(start_clock, cx);
                             self.render_panes(window, cx)
                         }
@@ -416,7 +435,7 @@ impl Workspace {
         };
         // Tabs in the title bar: the window's title row (tabs, window buttons) is over whatever
         // the tab shows, which then has no title row of its own (`title_bar.rs`).
-        let content = if Self::tabs_in_title(cx) {
+        let content = if Self::tabs_in_title(cx) && !framed {
             div()
                 .flex()
                 .flex_col()
@@ -457,14 +476,35 @@ impl Workspace {
         } else {
             left.into_any_element()
         };
-        div()
+        let middle = div()
             .relative()
             .flex()
             .flex_1()
             .min_h_0()
             .child(left)
             .child(content)
-            .when(!gone, |d| d.children(self.render_sidebar_edge(cx)))
+            .when(!gone, |d| d.children(self.render_sidebar_edge(cx)));
+        if !framed {
+            return middle.into_any_element();
+        }
+        let tabs = self.render_title_tabs(window, cx);
+        let view = self.active_view().clone();
+        let top = match shown {
+            Shown::Folder => Some(view.update(cx, |e, cx| e.render_frame_top(None, window, cx))),
+            Shown::Home => self.render_home_frame_top(window, cx),
+            Shown::Page => None,
+        };
+        let listing = matches!(shown, Shown::Folder);
+        let status = view.update(cx, |e, cx| e.render_frame_status(listing, cx));
+        div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_h_0()
+            .child(tabs)
+            .children(top)
+            .child(middle)
+            .child(status)
             .into_any_element()
     }
 

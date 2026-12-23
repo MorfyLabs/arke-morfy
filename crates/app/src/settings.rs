@@ -1369,14 +1369,26 @@ pub(crate) struct Settings {
 impl Default for Settings {
     #[expect(clippy::too_many_lines, reason = "one line per setting")]
     fn default() -> Self {
+        // The app's own starting point; off (as in the tests), Arke's.
+        let explorer = crate::theme::explorer_look();
         Self {
             version: SETTINGS_VERSION,
             pinned: Vec::new(),
             favorites: None,
             quick_access_seen: None,
-            recycle_pinned: true,
-            tab_layout: TabLayout::default(),
-            tab_strip_place: TabStripPlace::default(),
+            // File Explorer's navigation pane has no Recycle Bin row.
+            recycle_pinned: !explorer,
+            // As File Explorer: tabs on top, in the title bar beside the window buttons.
+            tab_layout: if explorer {
+                TabLayout::Horizontal
+            } else {
+                TabLayout::default()
+            },
+            tab_strip_place: if explorer {
+                TabStripPlace::TitleBar
+            } else {
+                TabStripPlace::default()
+            },
             one_tab_per_folder: true,
             double_click_closes_tab: false,
             new_tab: NewTabAction::default(),
@@ -1407,9 +1419,22 @@ impl Default for Settings {
             favorite_names: crate::place_names::Names::new(),
             favorite_files: Vec::new(),
             theme: ThemeMode::default(),
-            accent: Accent::default(),
-            tint: Tint::default(),
-            material: Material::default(),
+            // Windows' own colors over blurred glass, with the File Explorer look.
+            accent: if explorer {
+                Accent::Windows
+            } else {
+                Accent::default()
+            },
+            tint: if explorer {
+                Tint::None
+            } else {
+                Tint::default()
+            },
+            material: if explorer {
+                Material::Acrylic
+            } else {
+                Material::default()
+            },
             dark_shade: DarkShade::default(),
             sidebar_collapsed: false,
             sidebar_peek: false,
@@ -1422,7 +1447,12 @@ impl Default for Settings {
             pane_bar_hidden: Vec::new(),
             nav_hidden: Vec::new(),
             nav_sidebar_top: Vec::new(),
-            nav_pane_bar: Vec::new(),
+            // Back, forward and refresh before the path bar, as in File Explorer.
+            nav_pane_bar: if explorer {
+                ["back", "forward", "refresh"].map(str::to_owned).to_vec()
+            } else {
+                Vec::new()
+            },
             layout_tip_seen: false,
             font: String::new(),
             background_image: None,

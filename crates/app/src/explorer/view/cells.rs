@@ -690,6 +690,12 @@ pub(crate) fn kind_icon(kind: FileKind, size: Pixels) -> AnyElement {
             .text_color(color)
     };
     if kind == FileKind::Folder {
+        // Windows' own folder in the lists, as in File Explorer.
+        if size <= small_icon()
+            && let Some(system) = crate::shell_icons::folder(size)
+        {
+            return system;
+        }
         let base = div().relative().size(size).flex_none();
         let (back, front) = theme::folder_colors();
         if size <= small_icon() {

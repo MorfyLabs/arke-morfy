@@ -3150,7 +3150,12 @@ impl Explorer {
 
     /// Creates a new folder or file in the folder shown (`row: None`) or in the expanded tree
     /// folder `row`, picking a name not taken there, then starts renaming it once it appears.
-    fn create_new(&mut self, kind: NewItem, row: Option<&Arc<str>>, cx: &mut Context<Self>) {
+    pub(super) fn create_new(
+        &mut self,
+        kind: NewItem,
+        row: Option<&Arc<str>>,
+        cx: &mut Context<Self>,
+    ) {
         let Some(shown) = self.current_path().map(Path::to_path_buf) else {
             return;
         };

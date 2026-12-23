@@ -336,7 +336,7 @@ impl Workspace {
         self.strip
             .hold
             .get()
-            .unwrap_or_else(|| theme::scaled_px(200.))
+            .unwrap_or_else(|| theme::scaled_px(if theme::explorer_look() { 240. } else { 200. }))
     }
 
     /// The width of the pinned tab `ix` on top (#1513): what its title needs beside the icon and

@@ -206,7 +206,8 @@ impl Workspace {
             // Without the sidebar's column, what its top row had first: the mark and Settings.
             .when(theme::sidebar_gone(), |d| d.child(Self::window_lead(cx)))
             .child(drag_area("title-start", cx).flex_none().w(theme::s_8()).h_full())
-            .when(fold.workspaces, |d| {
+            // File Explorer's title row starts at its tabs.
+            .when(fold.workspaces && !theme::explorer_look(), |d| {
                 d.child(Self::workspaces_button(cx.entity().downgrade()))
                     .child(drag_area("title-ws-end", cx).flex_none().w(theme::s_4()).h_full())
             })
@@ -230,7 +231,9 @@ impl Workspace {
                     .h_full()
                     .child(tabstrip::measure_width(&cells.tail))
                     // Back to the sidebar, as at the end of the strip's own row.
-                    .child(super::sidebar::tab_layout_button(true))
+                    .children(
+                        (!theme::explorer_look()).then(|| super::sidebar::tab_layout_button(true)),
+                    )
                     .children(ops)
                     .child(crate::explorer::caption_buttons(window))
                     .child(

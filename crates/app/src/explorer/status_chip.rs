@@ -30,7 +30,7 @@ impl Explorer {
     /// What the row says: the folder's or the search's info ("6 items"), and with a selection
     /// "1 selected · 12 B". `None` where no list is shown for it to count (a folder that failed to
     /// open, an empty disc).
-    fn status_texts(&self, cx: &App) -> Option<(String, Option<String>)> {
+    pub(super) fn status_texts(&self, cx: &App) -> Option<(String, Option<String>)> {
         let blank_disc =
             self.blank_disc.is_some() && self.view().is_none_or(|entries| entries.is_empty());
         if self.failed.is_some() || blank_disc {

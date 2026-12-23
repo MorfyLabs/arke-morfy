@@ -130,8 +130,18 @@ impl Explorer {
                 let (fill, line) = crate::components::search_field(focused, active);
                 d.bg(fill).border_color(line)
             })
+            .when(!in_path && theme::explorer_look() && self.framed(cx), |d| {
+                let d = d.rounded(theme::r_4()).h(theme::s_32());
+                if focused || active {
+                    d
+                } else {
+                    d.bg(theme::explorer_field()).border_color(theme::clear())
+                }
+            })
             .children(lead_chip)
-            .when(!in_path, |d| {
+            // The magnifier leads the box, except in the window's own, where it ends it, as in
+            // File Explorer.
+            .when(!in_path && (collapsed || !self.framed(cx)), |d| {
                 d.child(
                     svg()
                         .path(Icon::Search.path())
@@ -170,7 +180,14 @@ impl Explorer {
                 d.children(self.render_scope_chip(focused, false, cx))
             })
             // In the path box: the × that clears the search and brings the path back.
-            .when(in_path, |d| d.child(Self::path_search_close(cx)));
+            .when(in_path, |d| d.child(Self::path_search_close(cx)))
+            .when(!in_path && !collapsed && self.framed(cx), |d| {
+                d.child(div().mr(theme::s_8()).child(crate::shell_icons::glyph(
+                    "\u{E721}",
+                    theme::fs_14(),
+                    theme::text_muted(),
+                )))
+            });
         let filter_box = Self::bind_scope_actions(filter_box, cx);
         div()
             .relative()
@@ -259,7 +276,11 @@ impl Explorer {
     }
 
     /// "Extract" in an archive, where File Explorer has "Extract all".
-    fn extract_button(&self, compact: bool, cx: &mut Context<Self>) -> Option<AnyElement> {
+    pub(in crate::explorer) fn extract_button(
+        &self,
+        compact: bool,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
         self.archive_to_extract()?;
         let button = action_button(
             "extract-all",
@@ -493,7 +514,12 @@ impl Explorer {
     }
 
     /// A click on a Delete button: Shift deletes permanently after asking, as in File Explorer.
-    fn delete_clicked(&mut self, e: &ClickEvent, w: &mut Window, cx: &mut Context<Self>) {
+    pub(in crate::explorer) fn delete_clicked(
+        &mut self,
+        e: &ClickEvent,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         if e.modifiers().shift {
             self.delete_permanently(&DeletePermanently, w, cx);
         } else {
@@ -1035,7 +1061,7 @@ impl Explorer {
             if self.is_filtering() {
                 parts.extend(self.content_info());
             }
-            if self.hidden_count > 0 {
+            if self.hidden_count > 0 && !theme::explorer_look() {
                 let count = format_count(self.hidden_count);
                 // The key the user gave "Show hidden items", not the default one; none, no hint.
                 let shortcut =

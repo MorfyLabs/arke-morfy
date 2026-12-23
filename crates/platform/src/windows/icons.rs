@@ -86,6 +86,23 @@ pub fn file_icon(path: &Path, size: u32) -> Option<Thumbnail> {
     Some(icon)
 }
 
+/// The name File Explorer shows for a file or folder. Background thread.
+pub fn display_name(path: &Path) -> Option<String> {
+    use windows::Win32::System::Com::CoTaskMemFree;
+    use windows::Win32::UI::Shell::SIGDN_NORMALDISPLAY;
+    let _com = Com::init().ok()?;
+    let w = wide(path.as_os_str());
+    // SAFETY: COM is initialized on this thread; w is NUL-terminated and outlives the call.
+    let item: IShellItem = unsafe { SHCreateItemFromParsingName(PCWSTR(w.as_ptr()), None) }.ok()?;
+    // SAFETY: item is a valid interface; the string it returns is freed below.
+    let name = unsafe { item.GetDisplayName(SIGDN_NORMALDISPLAY) }.ok()?;
+    // SAFETY: GetDisplayName returned a NUL-terminated string.
+    let text = unsafe { name.to_string() }.ok();
+    // SAFETY: the string was allocated for this caller and is freed once.
+    unsafe { CoTaskMemFree(Some(name.as_ptr().cast_const().cast())) };
+    text.filter(|t| !t.is_empty())
+}
+
 /// [`file_icon`] for a file written over since its icon was last read (#2256). The shell keeps the
 /// icons it made in the process, by name, and hands the old one back for a program that was
 /// replaced by another; a program's icon is therefore read from the program's own resources here,

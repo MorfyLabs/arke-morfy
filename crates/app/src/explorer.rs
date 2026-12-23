@@ -101,6 +101,7 @@ mod tree;
 pub(crate) use sizes::{FolderSize, outdate as outdate_sizes};
 mod view;
 mod viewopts;
+mod win_frame;
 
 pub(crate) use dnd::{
     Added, DragPreview, DraggedFiles, DraggingOutside, DropPlace, Edges, FileDrag, Look,
@@ -1170,6 +1171,8 @@ pub(crate) struct Explorer {
     pub(crate) view_options: viewopts::ViewOptions,
     /// The sort flyout (`sortopts.rs` keeps it).
     pub(crate) sort_options: sortopts::SortOptions,
+    /// The command bar's menu open, in the window laid out as File Explorer (`win_frame.rs`).
+    frame_menu: Option<win_frame::FrameMenu>,
     /// Details view tree: expanded folders and their listings (`explorer/tree.rs`).
     tree: tree::Tree,
     pub(crate) media: Entity<MediaStore>,
@@ -1601,6 +1604,7 @@ impl Explorer {
             list_flow: flow::FlowState::default(),
             view_options: viewopts::ViewOptions::new(),
             sort_options: sortopts::SortOptions::new(),
+            frame_menu: None,
             tree: tree::Tree::new(settings.read(cx).settings.details_tree),
             media,
             owner: Self::owner_from(window),

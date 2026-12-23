@@ -224,6 +224,8 @@ impl Explorer {
     /// needed (preview, parent, folder sizes).
     fn before_render(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.on_frame(window, cx);
+        // With the window drawing the rows, the search has its own box there.
+        self.display.search_in_path = crate::explorer::tabs_in_title_bar(cx) && !self.framed(cx);
         // Before the columns are laid out: a zip has two of its own.
         self.sync_archive_facts();
         self.follow_localized(cx);
@@ -301,6 +303,14 @@ impl Render for Explorer {
             .update(cx, |m, cx| m.drawing(window_id, view, cx));
         self.before_render(window, cx);
         let searching = self.search_box_state(window, cx) == layout::SearchBox::Typing;
+        // The window draws the address, command and status rows, and the list lies flat on it.
+        let framed = self.framed(cx);
+        let pane_bar = (!framed).then(|| self.render_pane_bar(window, cx));
+        let status_row = if framed {
+            None
+        } else {
+            self.render_status_row(cx)
+        };
         div()
             .id("explorer")
             .key_context("Explorer")
@@ -309,7 +319,7 @@ impl Render for Explorer {
             .flex_col()
             .text_color(theme::text())
             .ui_font()
-            .text_size(theme::fs_14())
+            .text_size(theme::list_text())
             .map(|d| Self::root_actions(d, cx))
             // Split view: clicking a side makes it active. A press anywhere but on the
             // preview's text drops what is selected of it, so Ctrl+C copies files again (#273).
@@ -332,16 +342,19 @@ impl Render for Explorer {
                     .flex_col()
                     .flex_1()
                     .min_h_0()
-                    .mr(self.paper_margin_right())
-                    .mb(theme::paper_gap())
-                    .rounded(theme::r_paper())
-                    .bg(theme::paper())
-                    .shadow(theme::elev_2())
+                    .when(framed, |d| d.mr(self.pane.reserve).bg(theme::paper()))
+                    .when(!framed, |d| {
+                        d.mr(self.paper_margin_right())
+                            .mb(theme::paper_gap())
+                            .rounded(theme::r_paper())
+                            .bg(theme::paper())
+                            .shadow(theme::elev_2())
+                    })
                     .children(backdrop_layer(cx))
                     // Split view: the active side's paper is faintly tinted too, under its rows,
                     // beside its accent edge (D779).
                     .children((self.pane.split && self.pane.active).then(active_tint))
-                    .child(self.render_pane_bar(window, cx))
+                    .children(pane_bar)
                     .child(
                         div()
                             .flex()
@@ -367,7 +380,7 @@ impl Render for Explorer {
                                     // The status row under the list (`status_chip.rs`, #528):
                                     // the preview pane beside it runs to the paper's bottom,
                                     // its divider and details with it.
-                                    .children(self.render_status_row(cx)),
+                                    .children(status_row),
                             )
                             .children(self.render_preview_appearing(window, cx)),
                     )

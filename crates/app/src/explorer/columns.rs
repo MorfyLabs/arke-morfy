@@ -1396,7 +1396,7 @@ fn parent_row_chrome(chevron: bool) -> Pixels {
 
 /// Width of a row's name as drawn.
 fn name_width(window: &Window, name: &str) -> Pixels {
-    super::details::text_width(window, name, theme::fs_14(), gpui::FontWeight::NORMAL)
+    super::details::text_width(window, name, theme::list_text(), gpui::FontWeight::NORMAL)
 }
 
 fn chevron() -> impl IntoElement {

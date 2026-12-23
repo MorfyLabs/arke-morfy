@@ -666,7 +666,12 @@ impl Sidebar {
                     .into_any_element()
             } else {
                 let custom = self.tab_icons(tab, cx).into_iter().next().flatten();
-                Self::tab_icon(tab, 0, custom)
+                // The folder's own Windows icon (Downloads' arrow), as File Explorer's tabs.
+                let windows = (custom.is_none() && theme::explorer_look())
+                    .then(|| tab.folders.first().and_then(|f| f.as_deref()))
+                    .flatten()
+                    .and_then(|folder| crate::shell_icons::cached(folder, theme::icon()));
+                windows.unwrap_or_else(|| Self::tab_icon(tab, 0, custom))
             };
             // A pinned tab being renamed: the title is the box it is typed in.
             let title = match self.tab_rename_input(tab.id) {

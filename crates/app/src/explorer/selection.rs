@@ -285,6 +285,7 @@ impl Explorer {
         match self.display.density {
             Density::Compact => theme::h_row_compact(),
             _ if self.pane.split => theme::h_row_tight(),
+            Density::Standard if theme::explorer_look() => theme::scaled_px(29.),
             Density::Standard => theme::h_row(),
             Density::Comfortable => theme::h_row_comfortable(),
         }
@@ -618,7 +619,10 @@ impl Explorer {
 
     /// Esc: clears the filter first, then the selection.
     pub(super) fn escape(&mut self, _: &Escape, _: &mut Window, cx: &mut Context<Self>) {
-        if self.close_view_options(cx) || self.escape_sort_options(cx) || self.close_photo_jump(cx)
+        if self.close_frame_menu(cx)
+            || self.close_view_options(cx)
+            || self.escape_sort_options(cx)
+            || self.close_photo_jump(cx)
         {
             return;
         }

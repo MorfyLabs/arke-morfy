@@ -701,7 +701,7 @@ impl Explorer {
         text_w: &dyn Fn(&str, Pixels) -> Pixels,
     ) -> Pixels {
         match col {
-            Col::Name => text_w(&self.shown_name_of(entry), theme::fs_14()),
+            Col::Name => text_w(&self.shown_name_of(entry), theme::list_text()),
             Col::Modified | Col::Created => {
                 let time = if col == Col::Modified {
                     entry.modified
@@ -715,7 +715,7 @@ impl Explorer {
             }
             Col::Size => {
                 let text = super::view::cells::size_text(entry, self.folder_size(&entry.name)).0;
-                text_w(&text, theme::fs_14())
+                text_w(&text, theme::list_text())
             }
             Col::Type => text_w(&arke_core::format::type_label(entry), theme::fs_12()),
             Col::Extension => text_w(&shown_extension(entry), theme::fs_12()),
@@ -728,8 +728,8 @@ impl Explorer {
             },
             Col::Dimensions => text_w(&self.dimensions_text(entry), theme::fs_12()),
             Col::Length => text_w(&self.length_text(entry), theme::fs_12()),
-            Col::Packed => text_w(&self.packed_text(entry), theme::fs_14()),
-            Col::Ratio => text_w(&self.ratio_text(entry), theme::fs_14()),
+            Col::Packed => text_w(&self.packed_text(entry), theme::list_text()),
+            Col::Ratio => text_w(&self.ratio_text(entry), theme::list_text()),
             // Only search results have it.
             Col::Location => px(0.),
         }
@@ -763,7 +763,7 @@ impl Explorer {
                 ),
                 Col::Size => text_w(
                     &super::view::cells::size_text(entry, self.hit_size(hit)).0,
-                    theme::fs_14(),
+                    theme::list_text(),
                 ),
                 _ => px(0.),
             });
@@ -1041,7 +1041,7 @@ fn text_cell(col: Col, width: Pixels, text: impl Into<SharedString>) -> AnyEleme
 /// A cell that reads like the Size column's: numbers, at its right edge.
 fn number_cell(col: Col, width: Pixels, text: String) -> AnyElement {
     text_div(col, width, text)
-        .text_size(theme::fs_14())
+        .text_size(theme::list_text())
         .text_right()
         .into_any_element()
 }

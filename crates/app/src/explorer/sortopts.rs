@@ -701,6 +701,7 @@ impl Explorer {
 
     /// The Sort button with the open flyout under it. Beside the sort icon, a small arrow shows
     /// the direction, as in the column headers.
+    #[expect(clippy::too_many_lines, reason = "one view, built top to bottom")]
     pub(super) fn render_sort_options(
         &self,
         window: &Window,
@@ -741,18 +742,35 @@ impl Explorer {
             .cursor_pointer()
             .when(open, |d| d.bg(theme::wash_strong()))
             .when(!open, |d| d.hover(|s| s.bg(theme::wash())))
-            .child(
-                svg()
-                    .path(Icon::Sort.path())
-                    .size(theme::icon())
-                    .flex_none()
-                    .text_color(if open {
-                        theme::text()
-                    } else {
-                        theme::text_subtle()
-                    }),
-            )
-            .child(arrow)
+            // In the window's command bar, drawn and named as File Explorer's.
+            .map(|d| {
+                if self.framed(cx) {
+                    d.h(theme::s_32())
+                        .px(theme::s_8())
+                        .gap(theme::s_8())
+                        .rounded(theme::s_4())
+                        .child(crate::shell_icons::glyph("\u{E8CB}", theme::fs_15(), theme::text()))
+                        .child(t!("explorer.sort").into_owned())
+                        .child(crate::shell_icons::glyph(
+                            "\u{E70D}",
+                            theme::scaled_px(8.),
+                            theme::text(),
+                        ))
+                } else {
+                    d.child(
+                        svg()
+                            .path(Icon::Sort.path())
+                            .size(theme::icon())
+                            .flex_none()
+                            .text_color(if open {
+                                theme::text()
+                            } else {
+                                theme::text_subtle()
+                            }),
+                    )
+                    .child(arrow)
+                }
+            })
             // Opens on press, like a menu; the scrim closes it again.
             .on_mouse_down(
                 MouseButton::Left,

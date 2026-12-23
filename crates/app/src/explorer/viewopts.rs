@@ -142,6 +142,7 @@ impl Explorer {
 
     /// The flyout's button with the open flyout under it. `in_switcher`: the chevron segment at
     /// the end of the view switcher; otherwise a standalone button with the current view's icon.
+    #[expect(clippy::too_many_lines, reason = "one view, built top to bottom")]
     pub(super) fn render_view_options(
         &self,
         in_switcher: bool,
@@ -178,7 +179,7 @@ impl Explorer {
                     .h(segment_h())
                     .rounded(crate::components::segment_radius())
             })
-            .when(!in_switcher, |d| {
+            .when(!in_switcher && !self.framed(cx), |d| {
                 d.h(theme::h_ctl_sm())
                     .px(theme::s_6())
                     .rounded(theme::r_8())
@@ -191,7 +192,23 @@ impl Explorer {
             })
             .when(open, |d| d.bg(theme::wash_strong()))
             .when(!open, |d| d.hover(|s| s.bg(theme::wash())))
-            .child(chevron)
+            .map(|d| {
+                if !in_switcher && self.framed(cx) {
+                    d.h(theme::s_32())
+                        .px(theme::s_8())
+                        .gap(theme::s_8())
+                        .rounded(theme::s_4())
+                        .child(crate::shell_icons::glyph("\u{E8FD}", theme::fs_15(), theme::text()))
+                        .child(t!("explorer.view").into_owned())
+                        .child(crate::shell_icons::glyph(
+                            "\u{E70D}",
+                            theme::scaled_px(8.),
+                            theme::text(),
+                        ))
+                } else {
+                    d.child(chevron)
+                }
+            })
             // Opens on press, like a menu; the scrim closes it again.
             .on_mouse_down(
                 MouseButton::Left,

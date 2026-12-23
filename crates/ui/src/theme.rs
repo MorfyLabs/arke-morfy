@@ -1364,6 +1364,9 @@ fn mix(base: Rgba, other: Rgba, t: f32) -> Rgba {
 /// Frame the sidebar and top bar are drawn on. Nearly transparent under Mica, with a slight scrim
 /// so text stays readable on bright wallpapers.
 pub fn frame() -> Rgba {
+    if explorer_look() {
+        return hex(if is_dark() { 0x202020 } else { 0xf3f3f3 });
+    }
     if frame_is_paper() {
         return paper();
     }
@@ -1390,6 +1393,9 @@ pub fn frame() -> Rgba {
 /// The frame's color without Mica's transparency, for what is drawn over the content (the
 /// collapsed sidebar opened on hover), which must hide what is under it.
 pub fn frame_solid() -> Rgba {
+    if explorer_look() {
+        return frame();
+    }
     if frame_is_paper() {
         return surface();
     }
@@ -1402,6 +1408,9 @@ pub fn frame_solid() -> Rgba {
 /// the frame, so the active tab hardly stood out from the others (#1150): it is lifted a little
 /// toward the ink ([`HERE_LIFT_DARK`]), about as far as the selection is from the paper.
 pub fn here_fill() -> Rgba {
+    if explorer_look() {
+        return explorer_top();
+    }
     if frame_is_paper() {
         return selection();
     }
@@ -1422,6 +1431,9 @@ const HERE_LIFT_DARK: f32 = 0.07;
 /// The edge of [`here_fill`]: the hairline in the light theme; a little stronger in the dark one
 /// (12% ink, the hairline's 8%), so the active tab's outline shows on the dark frame (#1150).
 pub fn here_line() -> Rgba {
+    if explorer_look() {
+        return clear();
+    }
     if is_dark() {
         alpha(p().ink, 0.12)
     } else {
@@ -1433,6 +1445,9 @@ pub fn here_line() -> Rgba {
 pub fn paper() -> Rgba {
     if white_paper() {
         return hex(WHITE);
+    }
+    if explorer_look() {
+        return hex(if is_dark() { 0x191919 } else { WHITE });
     }
     if !mica() {
         return surface();
@@ -1463,11 +1478,58 @@ pub fn selection() -> Rgba {
     )
 }
 
+/// The window's address row and the active tab: a light layer over the frame, as File
+/// Explorer's over Mica.
+pub fn explorer_top() -> Rgba {
+    hex(if is_dark() { 0x2c2c2c } else { 0xfbfbfb })
+}
+
+/// The address and search boxes in that row.
+pub fn explorer_field() -> Rgba {
+    hex(if is_dark() { 0x393939 } else { WHITE })
+}
+
+/// The window is drawn with File Explorer's own colors and sizes; the app turns it on at startup.
+static EXPLORER_LOOK: AtomicBool = AtomicBool::new(false);
+
+/// Turns File Explorer's colors and sizes on.
+pub fn set_explorer_look() {
+    EXPLORER_LOOK.store(true, Ordering::Relaxed);
+}
+
+/// Whether File Explorer's colors and sizes are on.
+pub fn explorer_look() -> bool {
+    EXPLORER_LOOK.load(Ordering::Relaxed)
+}
+
+/// The text of the file list.
+pub fn list_text() -> Pixels {
+    if explorer_look() { fs_12() } else { fs_14() }
+}
+
+/// The window's status bar: a step off the list's paper.
+pub fn explorer_status() -> Rgba {
+    if is_dark() { hex(0x1c1c1c) } else { hex(WHITE) }
+}
+
+/// The current place in the navigation pane: File Explorer's neutral gray.
+pub fn nav_selected() -> Rgba {
+    alpha(p().ink, if is_dark() { 0.115 } else { 0.07 })
+}
+
 /// Selected rows in the file list and keyboard-driven pickers: the accent wash while the list
 /// has keyboard focus (like Files and File Explorer), a neutral one once focus moves elsewhere,
 /// so the active pane stands out in split view. Stronger than [`signal_wash`] in the dark theme
 /// (#1308).
 pub fn list_selection(focused: bool) -> Rgba {
+    if explorer_look() {
+        return hex(match (is_dark(), focused) {
+            (true, true) => 0x4d4d4d,
+            (true, false) => 0x333333,
+            (false, true) => 0xcde8ff,
+            (false, false) => 0xd9d9d9,
+        });
+    }
     if focused {
         accent_over(&ACCENT_SELECTED, p().a_selected)
     } else {

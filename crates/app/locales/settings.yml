@@ -6172,38 +6172,6 @@ report.refresh:
   it: Aggiorna
   pl: Odśwież
   uk: Оновити
-report.email:
-  en: "Problems can also be sent to %{address}"
-  zh-TW: "也可以把問題寄到 %{address}"
-  zh-CN: "也可以把问题发送到 %{address}"
-  de: "Probleme können auch an %{address} gesendet werden"
-  es: "También puede enviar los problemas a %{address}"
-  pt-BR: "Também é possível enviar problemas para %{address}"
-  ja: "問題は %{address} に送ることもできます"
-  ru: "О проблемах можно также сообщить на %{address}"
-  fr: "Les problèmes peuvent aussi être envoyés à %{address}"
-  ko: "문제는 %{address}(으)로 보낼 수도 있습니다"
-  th: "สามารถส่งปัญหาไปที่ %{address} ได้เช่นกัน"
-  vi: Bạn cũng có thể gửi sự cố đến %{address}
-  it: I problemi si possono inviare anche a %{address}
-  pl: Problemy można też wysyłać na adres %{address}
-  uk: Про проблеми також можна надсилати на %{address}
-report.email_copied:
-  en: "Address copied"
-  zh-TW: "已複製地址"
-  zh-CN: "已复制地址"
-  de: Adresse kopiert
-  es: Dirección copiada
-  pt-BR: Endereço copiado
-  ja: アドレスをコピーしました
-  ru: "Адрес скопирован"
-  fr: "Adresse copiée"
-  ko: "주소를 복사했습니다"
-  th: "คัดลอกที่อยู่แล้ว"
-  vi: Đã sao chép địa chỉ
-  it: Indirizzo copiato
-  pl: Skopiowano adres
-  uk: Адресу скопійовано
 settings.shortcuts:
   en: Keyboard shortcuts
   zh-TW: 鍵盤快速鍵

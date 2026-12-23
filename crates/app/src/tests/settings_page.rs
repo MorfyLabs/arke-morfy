@@ -776,34 +776,6 @@ fn the_settings_file_is_shown_in_arke(cx: &mut TestAppContext) {
     );
 }
 
-/// Settings › About › Report a problem: Copy next to the e-mail address puts the address on the
-/// clipboard, off the UI thread.
-#[gpui::test]
-fn the_report_card_copies_the_support_address(cx: &mut TestAppContext) {
-    let fs = FakeFs::new();
-    fs.insert_dir(r"C:\o", vec![file("a.txt", 1)]);
-    let shell = Arc::new(FakeShell::default());
-    let (_ws, cx) = setup_workspace_with(cx, fs, Arc::clone(&shell), r"C:\o");
-    // Tall enough that the whole card is in view.
-    cx.simulate_resize(gpui::size(gpui::px(1200.), gpui::px(2400.)));
-    cx.dispatch_action(crate::workspace::OpenSettings);
-    cx.run_until_parked();
-    settings_category(cx, &t!("settings.about"));
-    // The report is there already: written in the background, it would move the button when it
-    // comes in.
-    cx.update(|_, cx| Workspace::set_report_text_for_test("report".to_owned(), cx));
-    expand_card(cx, &t!("report.title"));
-    let copy = cx
-        .debug_bounds("report-email-copy")
-        .expect("the address has a Copy button");
-    cx.simulate_click(copy.center(), gpui::Modifiers::none());
-    wait_shell_in(cx, "the copy", || shell.clipboard_text.lock().is_some());
-    assert_eq!(
-        shell.clipboard_text.lock().as_deref(),
-        Some("service@koimsurai.com")
-    );
-}
-
 /// Settings › About › Report a problem: "Copy report" of a long one puts no more on the clipboard
 /// than a GitHub issue takes, its newest log lines (#1584). The card shows all of it, as the saved
 /// file has.

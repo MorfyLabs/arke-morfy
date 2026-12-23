@@ -155,6 +155,7 @@ mod shelf;
 mod shell;
 #[cfg(windows)]
 mod shell_host;
+mod shell_icons;
 mod spring;
 mod startup_wait;
 mod texts;
@@ -375,6 +376,9 @@ fn app_main(mut args: Args) {
     platform::sys::refresh_ui_settings();
     rust_i18n::set_locale(&platform::sys::ui_locale());
     theme::set_mica_available(use_mica());
+    // Before the settings are read: their starting values go by it.
+    #[cfg(windows)]
+    theme::set_explorer_look();
     // On Linux this reads the package's marker file once; the settings page asks while it draws.
     let _ = update::package_manager();
     // From here any filesystem call on this thread trips a debug assertion.

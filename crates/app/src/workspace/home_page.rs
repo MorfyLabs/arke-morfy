@@ -684,6 +684,7 @@ impl Workspace {
     /// side it was opened in, which the panes draw (`render_home_side`, #1031).
     pub(super) fn render_home_page(
         &self,
+        framed: bool,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
@@ -692,7 +693,7 @@ impl Workspace {
         }
         let page = self.home_here()?;
         let view = self.active_view().clone();
-        let paper = Self::home_paper(page, &view, window, cx);
+        let paper = Self::home_paper(page, &view, framed, window, cx);
         let top_bar = self.home_title_row(window, cx);
         Some(
             div()
@@ -709,6 +710,26 @@ impl Workspace {
         )
     }
 
+    /// The window's address and command rows while the active tab shows Home.
+    pub(super) fn render_home_frame_top(
+        &self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
+        use gpui::Focusable as _;
+        let page = self.home_here()?;
+        let focus = page.view.focus_handle(cx);
+        let search = page
+            .view
+            .read(cx)
+            .search_box()
+            .map(IntoElement::into_any_element);
+        let view = self.active_view().clone();
+        Some(view.update(cx, |e, cx| {
+            e.render_frame_top(Some((focus, search)), window, cx)
+        }))
+    }
+
     /// The side `pane` of the active split tab when it shows Home: Home's paper in its place
     /// (#1031). A press there makes it the active side, as a press in a folder does.
     pub(super) fn render_home_side(
@@ -720,7 +741,7 @@ impl Workspace {
         let tab = self.active;
         let view = self.tabs[tab].panes.get(pane)?.view.clone();
         let home = self.home_of(view.entity_id())?;
-        let paper = Self::home_paper(home, &view, window, cx);
+        let paper = Self::home_paper(home, &view, false, window, cx);
         let activate = cx.listener(move |this, _: &gpui::MouseDownEvent, window, cx| {
             if this.active == tab && this.tabs.get(tab).is_some_and(|t| t.active_pane != pane) {
                 this.activate_pane(tab, pane, window, cx);
@@ -809,6 +830,7 @@ impl Workspace {
     fn home_paper(
         page: &HomeView,
         view: &Entity<crate::explorer::Explorer>,
+        framed: bool,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> gpui::Div {
@@ -825,8 +847,11 @@ impl Workspace {
         // The path bar, where a folder's is (#479): the pane under Home draws it, and gives the
         // keyboard back to the page when done.
         let focus = page.view.focus_handle(cx);
-        let path_row = view.update(cx, |e, cx| {
-            e.render_home_path_row(focus, in_row, window, cx)
+        // The window draws it across its width when framed.
+        let path_row = (!framed).then(|| {
+            view.update(cx, |e, cx| {
+                e.render_home_path_row(focus, in_row, window, cx)
+            })
         });
         // The pane's notices, which Home covers: one about a drive ejected from its card, a
         // favorite taken off, or anything else done from here shows on Home too.
@@ -837,13 +862,16 @@ impl Workspace {
             .flex_col()
             .flex_1()
             .min_h_0()
-            .mr(theme::paper_gap())
-            .mb(theme::paper_gap())
-            .rounded(theme::r_paper())
-            .bg(theme::paper())
-            .shadow(theme::elev_2())
+            .when(framed, |d| d.bg(theme::paper()))
+            .when(!framed, |d| {
+                d.mr(theme::paper_gap())
+                    .mb(theme::paper_gap())
+                    .rounded(theme::r_paper())
+                    .bg(theme::paper())
+                    .shadow(theme::elev_2())
+            })
             .overflow_hidden()
-            .child(path_row)
+            .children(path_row)
             .child(div().flex().flex_1().min_h_0().child(page.view.clone()))
             .children(toasts)
     }

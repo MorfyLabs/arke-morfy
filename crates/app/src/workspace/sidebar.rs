@@ -45,6 +45,7 @@ use super::tabdrag::PlaceRow;
 use gpui::px;
 
 mod actions;
+mod explorer_list;
 mod favorites;
 mod layout;
 mod menu;
@@ -440,6 +441,8 @@ pub(crate) struct Sidebar {
     /// The same for the shared state it draws from: the settings, the shelf, the saved
     /// workspaces and the update badge.
     _stores_watch: Vec<Subscription>,
+    /// This PC's drives are folded away, in File Explorer's navigation pane.
+    drives_closed: bool,
     /// The folder trees: open folders and listed children.
     pub(super) tree: Tree,
     /// The full sidebar open over the collapsed one (`rail.rs` keeps it).
@@ -557,6 +560,7 @@ impl Sidebar {
                 Stores::SETTINGS | Stores::SHELF | Stores::WORKSPACES | Stores::UPDATE,
                 cx,
             ),
+            drives_closed: false,
             tree: Tree::default(),
             peek: super::rail::Peek::default(),
             focus,
@@ -1137,21 +1141,29 @@ impl Sidebar {
     /// icons was (its right edge starting at the column's) while it fades in; it is in place and
     /// takes clicks from the first frame.
     fn render_full_sidebar(&self, window: &Window, cx: &mut Context<Self>) -> Div {
-        let body = div()
-            .flex_1()
-            .min_h_0()
-            .w_full()
-            .flex()
-            .flex_col()
-            .children(self.render_brand_row(cx))
-            // Above the places while it is the first section (R-10); among them otherwise.
-            .children(
-                Self::home_sticky(cx)
-                    .then(|| self.render_home_button(false, cx))
-                    .flatten(),
-            )
-            .child(self.render_places_and_tabs(cx))
-            .child(self.render_sidebar_footer(cx));
+        // File Explorer's navigation pane, where the window is laid out as File Explorer's; with
+        // the tabs in the sidebar, Arke's own, which holds them.
+        let explorer = theme::explorer_look() && crate::explorer::tabs_in_title_bar(cx);
+        let body = div().flex_1().min_h_0().flex().flex_col().map(|d| {
+            if explorer {
+                d.bg(theme::paper())
+                    .border_r_1()
+                    .border_color(theme::line())
+                    .child(self.render_explorer_list(window, cx))
+            } else {
+                d.w_full()
+                        .children(self.render_brand_row(cx))
+                        // Above the places while it is the first section (R-10); among them
+                        // otherwise.
+                        .children(
+                            Self::home_sticky(cx)
+                                .then(|| self.render_home_button(false, cx))
+                                .flatten(),
+                        )
+                        .child(self.render_places_and_tabs(cx))
+                        .child(self.render_sidebar_footer(cx))
+            }
+        });
         self.expand_cue.slide(
             body,
             window,

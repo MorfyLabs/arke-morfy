@@ -74,6 +74,12 @@ pub fn format_size_base(bytes: u64, decimal: bool) -> String {
         value /= step;
         unit += 1;
     }
+    // Where the decimal mark is a comma, three digits as File Explorer shows them: 7,84 MB,
+    // 17,1 MB, 124 MB.
+    if comma_decimals() {
+        let places = usize::from(value < 10.0) + usize::from(value < 100.0);
+        return format!("{value:.places$} {}", UNITS[unit]).replace('.', ",");
+    }
     if value < 10.0 {
         format!("{value:.1} {}", UNITS[unit])
     } else {
@@ -81,13 +87,19 @@ pub fn format_size_base(bytes: u64, decimal: bool) -> String {
     }
 }
 
+/// The interface is in Portuguese, which writes `1.234,5`.
+fn comma_decimals() -> bool {
+    rust_i18n::locale().starts_with("pt")
+}
+
 /// Integer with thousands separators, for the item count in the status bar.
 pub fn format_count(n: usize) -> String {
     let s = n.to_string();
     let mut out = String::with_capacity(s.len() + s.len() / 3);
+    let mark = if comma_decimals() { '.' } else { ',' };
     for (i, ch) in s.chars().enumerate() {
         if i > 0 && (s.len() - i).is_multiple_of(3) {
-            out.push(',');
+            out.push(mark);
         }
         out.push(ch);
     }

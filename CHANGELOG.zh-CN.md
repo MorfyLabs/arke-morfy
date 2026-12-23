@@ -2,6 +2,15 @@
 
 由 `cargo xtask version` 根据 `.changeset/` 中的文件生成；英文版是 [CHANGELOG.md](CHANGELOG.md)。
 
+## 0.15.0 (2026-12-23)
+
+### 新功能
+
+- Arke Morfy，Arke 的修改版：窗口按 Windows 文件资源管理器布局，标签页在标题栏，下面是地址栏、命令栏和状态栏
+- 文件资源管理器式的导航窗格，项目不重复：主文件夹、图库、OneDrive、固定的文件夹、此电脑和网络
+- 使用 Windows 的颜色、尺寸、图标和文件夹名称，葡萄牙语界面用逗号作小数点
+- 更新来自 github.com/MorfyLabs/arke-morfy，并使用本项目自己的密钥签名
+
 ## 0.14.2 (2026-12-22)
 
 ### 修复

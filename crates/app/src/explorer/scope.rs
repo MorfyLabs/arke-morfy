@@ -1194,6 +1194,10 @@ impl Explorer {
                     cx,
                 );
             }
+            // The window's own search box names the folder alone, as File Explorer's.
+            (Scope::Here, Some(folder)) if crate::theme::explorer_look() => {
+                t!("filter.placeholder_in", folder = folder, locale = locale)
+            }
             (Scope::Here, Some(folder)) => {
                 return crate::commands::with_key_in(
                     t!("filter.placeholder_in", folder = folder, locale = locale),

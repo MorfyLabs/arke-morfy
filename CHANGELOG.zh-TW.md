@@ -2,6 +2,15 @@
 
 由 `cargo xtask version` 從 `.changeset/` 的檔案產生；英文版是 [CHANGELOG.md](CHANGELOG.md)。
 
+## 0.15.0 (2026-12-23)
+
+### 新功能
+
+- Arke Morfy，Arke 的修改版：視窗依 Windows 檔案總管的方式排列，分頁在標題列，下面是網址列、命令列和狀態列
+- 檔案總管式的導覽窗格，項目不重複：常用、圖庫、OneDrive、釘選的資料夾、本機和網路
+- 使用 Windows 的顏色、尺寸、圖示和資料夾名稱，葡萄牙文介面用逗號作小數點
+- 更新來自 github.com/MorfyLabs/arke-morfy，並以本專案自己的金鑰簽署
+
 ## 0.14.2 (2026-12-22)
 
 ### 修正

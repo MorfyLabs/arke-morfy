@@ -984,6 +984,13 @@ impl Explorer {
         for (label, path) in &mut crumbs {
             if let Some(name) = self.place_name(path) {
                 *label = name;
+            } else if theme::explorer_look()
+                && let Some(drive) = self.places.iter().find(|p| {
+                    matches!(p.kind, crate::shell::PlaceKind::Drive { remote: false, .. })
+                        && p.path == *path
+                })
+            {
+                label.clone_from(&drive.label);
             }
         }
         crumbs
@@ -1001,8 +1008,9 @@ impl Explorer {
             .iter()
             .enumerate()
             .map(|(i, (label, _))| {
-                // Same sizes as `crumb_piece`: the current folder is larger and semibold.
-                let (size, weight) = if i == last {
+                // Same sizes as `crumb_piece`: the current folder is larger and semibold, except
+                // as File Explorer, where every level reads alike.
+                let (size, weight) = if i == last && !theme::explorer_look() {
                     (theme::fs_15(), theme::FW_STRONG)
                 } else {
                     (theme::fs_14(), gpui::FontWeight::NORMAL)
@@ -1074,13 +1082,34 @@ impl Explorer {
         &self,
         compact: bool,
         window: &Window,
+        cx: &mut Context<Self>,
     ) -> (
         Vec<(usize, Option<(String, PathBuf)>)>,
         usize,
         Vec<(String, PathBuf)>,
         Pixels,
     ) {
-        let crumbs = self.display_crumbs();
+        let mut crumbs = self.display_crumbs();
+        // As File Explorer: the names it shows ("Usuários" for Users), and a path inside OneDrive
+        // starts at OneDrive.
+        if theme::explorer_look() {
+            if let Some(root) = one_drive()
+                && let Some(at) = crumbs.iter().position(|(_, path)| *path == root)
+            {
+                crumbs.drain(..at);
+            }
+            let profile = std::env::var_os("USERPROFILE").map(PathBuf::from);
+            for (label, path) in &mut crumbs {
+                let local = path.as_os_str().to_string_lossy().chars().nth(1) == Some(':');
+                // The profile folder keeps its short name, as in File Explorer's address.
+                if local
+                    && profile.as_deref() != Some(path.as_path())
+                    && let Some(name) = crate::shell_icons::name(path, cx)
+                {
+                    *label = name.to_string();
+                }
+            }
+        }
         let total = crumbs.len();
         // Too narrow even for "… › current folder" (a split pane in a small window): just the
         // current folder. Up still goes up.
@@ -1143,7 +1172,11 @@ impl Explorer {
         // The slot is the bar's share of the pane row and what the rest left over, the same in
         // every folder (`Explorer::row_layout`, #528): the levels fold to fit it. Search results
         // shown here take the room of their tag too (#562).
-        let avail = slot - self.path_chrome() - self.search_tag_width(window);
+        let mut avail = slot - self.path_chrome() - self.search_tag_width(window);
+        // The computer's icon and "This PC" before the path take their room too.
+        if theme::explorer_look() {
+            avail -= theme::scaled_px(150.);
+        }
         let (widths, more) = Self::crumb_widths(crumbs, window);
         super::layout::fit_crumbs(&widths, avail, more, path_blank_min() - path_blank_tight())
     }
@@ -1278,6 +1311,15 @@ impl Explorer {
             .border_1()
             .bg(fill)
             .border_color(line)
+            // In the window's address row, a flat box as File Explorer's.
+            .when(theme::explorer_look() && !self.pane.split, |d| {
+                let d = d.rounded(theme::r_4()).h(theme::s_32());
+                if self.path_bar.editing {
+                    d
+                } else {
+                    d.bg(theme::explorer_field()).border_color(theme::clear())
+                }
+            })
             .child(capture);
         if self.path_bar.editing {
             return bar
@@ -1302,6 +1344,11 @@ impl Explorer {
         // On Home (#479) the bar reads "Home": no folder, so no levels, no trailing › and no
         // tag; the leading › still lists the drives and places to jump to.
         let on_home = self.path_bar.on_home();
+        let in_one_drive = theme::explorer_look()
+            && one_drive().is_some_and(|root| {
+                self.display_path()
+                    .is_some_and(|path| path.starts_with(&root))
+            });
         let (crumbs, blank) = if on_home {
             (vec![home_crumb()], path_blank_min())
         } else {
@@ -1348,7 +1395,36 @@ impl Explorer {
                     }),
                 )
             })
+            .when(theme::explorer_look() && !compact && !on_home, |bar| {
+                let glyph = if in_one_drive { "\u{E753}" } else { "\u{E7F4}" };
+                bar.child(
+                    crate::shell_icons::glyph(glyph, theme::icon(), theme::text())
+                        .mx(theme::s_8()),
+                )
+            })
+            .when(theme::explorer_look() && on_home, |bar| {
+                bar.child(div().flex_none().mx(theme::s_8()).child(crate::shell_icons::icon(
+                    Path::new(crate::shell_icons::HOME),
+                    theme::icon(),
+                    window,
+                    cx,
+                )))
+            })
             .children(lead)
+            .when(theme::explorer_look() && !compact && !on_home && !in_one_drive, |bar| {
+                bar.child(
+                    div()
+                        .flex_none()
+                        .px(theme::s_6())
+                        .whitespace_nowrap()
+                        .child(t!("scope.computer").into_owned()),
+                )
+                .child(crate::shell_icons::glyph(
+                    "\u{E76C}",
+                    theme::scaled_px(9.),
+                    theme::text_muted(),
+                ))
+            })
             .child(div().flex().items_center().min_w_0().children(crumbs))
             .children(search_tag)
             .children(tail)
@@ -1413,7 +1489,7 @@ impl Explorer {
         window: &Window,
         cx: &mut Context<Self>,
     ) -> (Vec<AnyElement>, Pixels) {
-        let (shown, total, hidden, blank) = self.shown_crumbs(compact, window);
+        let (shown, total, hidden, blank) = self.shown_crumbs(compact, window, cx);
         let last = total.saturating_sub(1);
         let popup_parent = self
             .path_bar
@@ -1902,12 +1978,18 @@ fn home_crumb() -> AnyElement {
                 .whitespace_nowrap()
                 .min_w_0()
                 .truncate()
-                .text_size(theme::fs_15())
-                .font_weight(theme::FW_STRONG)
+                .when(!theme::explorer_look(), |d| {
+                    d.text_size(theme::fs_15()).font_weight(theme::FW_STRONG)
+                })
                 .text_color(theme::text())
                 .child(t!("home.title").into_owned()),
         )
         .into_any_element()
+}
+
+/// The user's OneDrive folder.
+fn one_drive() -> Option<PathBuf> {
+    std::env::var_os("OneDrive").map(PathBuf::from)
 }
 
 fn crumb_piece(
@@ -1938,12 +2020,17 @@ fn crumb_piece(
         // When space runs out earlier segments truncate first; the current folder truncates last.
         .min_w_0()
         .truncate()
-        .when(is_last, |d| {
-            d.text_size(theme::fs_15())
-                .font_weight(theme::FW_STRONG)
-                .text_color(theme::text())
+        .map(|d| {
+            if theme::explorer_look() {
+                d.text_color(theme::text())
+            } else if is_last {
+                d.text_size(theme::fs_15())
+                    .font_weight(theme::FW_STRONG)
+                    .text_color(theme::text())
+            } else {
+                d.text_color(theme::text_muted())
+            }
         })
-        .when(!is_last, |d| d.text_color(theme::text_muted()))
         .hover(|s| s.bg(theme::wash_strong()).text_color(theme::text()))
         .drop_target(place)
         .child(label)

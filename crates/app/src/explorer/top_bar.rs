@@ -786,7 +786,7 @@ impl Explorer {
     /// Records what the path box shows this frame (`search`, or the path) and, when that just
     /// switched, what a screen reader is told: "Search in Downloads", or the address bar's name.
     /// Without the search in the path box there is nothing to switch.
-    fn note_path_mode(&mut self, search: Option<bool>) {
+    pub(super) fn note_path_mode(&mut self, search: Option<bool>) {
         let Some(search) = search else {
             self.top_row.path_shown = None;
             self.top_row.path_said = None;
