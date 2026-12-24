@@ -2,6 +2,12 @@
 
 由 `cargo xtask version` 根据 `.changeset/` 中的文件生成；英文版是 [CHANGELOG.md](CHANGELOG.md)。
 
+## 0.14.2-morfy.2 (2026-12-23)
+
+### 修复
+
+- 如果你已经在用 Arke，现在会将文件资源管理器外观一次性应用到已保存的设置
+
 ## 0.14.2-morfy.1 (2026-12-23)
 
 ### 新功能

@@ -207,3 +207,28 @@ fn the_navigation_pane_folds_this_pc(cx: &mut TestAppContext) {
     click(cx, "explorer:This PC");
     assert!(drawn(cx, "explorer:Network"));
 }
+
+/// Settings saved by the original Arke take the File Explorer look once; a choice made after
+/// that stays.
+#[test]
+fn original_arkes_settings_take_the_look_once() {
+    crate::theme::set_explorer_look();
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("settings.json");
+    std::fs::write(
+        &path,
+        r#"{"version":4,"tab_strip_place":"own_row","accent":"arke","material":"mica"}"#,
+    )
+    .unwrap();
+    let loaded = crate::settings::load(&path).unwrap();
+    assert_eq!(loaded.tab_strip_place, TabStripPlace::TitleBar);
+    assert!(loaded.morfy_look);
+
+    std::fs::write(
+        &path,
+        r#"{"version":4,"morfy_look":true,"tab_strip_place":"own_row"}"#,
+    )
+    .unwrap();
+    let loaded = crate::settings::load(&path).unwrap();
+    assert_eq!(loaded.tab_strip_place, TabStripPlace::OwnRow);
+}

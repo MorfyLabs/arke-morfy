@@ -73,12 +73,16 @@ macro_rules! settings {
             let mut settings = Settings::default();
             let Settings {
                 version,
+                morfy_look,
                 other,
                 $($plain,)* $($lenient,)* $($sections,)* $($list,)*
             } = &mut settings;
             // New settings are of this version; a file without one is from before versions.
             *version = 0;
+            // A file without it is from before the File Explorer look.
+            *morfy_look = false;
             plain(&mut keys, "version", version)?;
+            plain(&mut keys, "morfy_look", morfy_look)?;
             $(plain(&mut keys, stringify!($plain), $plain)?;)*
             $(lenient(&mut keys, stringify!($lenient), $lenient)?;)*
             $(with(&mut keys, stringify!($sections), $sections, known_sections)?;)*

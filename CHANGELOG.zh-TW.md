@@ -2,6 +2,12 @@
 
 由 `cargo xtask version` 從 `.changeset/` 的檔案產生；英文版是 [CHANGELOG.md](CHANGELOG.md)。
 
+## 0.14.2-morfy.2 (2026-12-23)
+
+### 修正
+
+- 如果你原本就在使用 Arke，現在會將檔案總管外觀一次套用到已儲存的設定
+
 ## 0.14.2-morfy.1 (2026-12-23)
 
 ### 新功能

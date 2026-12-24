@@ -1347,6 +1347,9 @@ pub(crate) struct Settings {
     pub(crate) open_with_extra: Vec<PathBuf>,
     /// Start in the background at Windows sign-in, via a shortcut in the Startup folder (no registry).
     pub(crate) autostart: bool,
+    /// The File Explorer look was applied to this file, or the file was made with it. `false`
+    /// only while reading a file from before Arke Morfy (see [`Settings::apply_explorer_look`]).
+    pub(crate) morfy_look: bool,
     /// The bar (dock.rs): a taskbar of Arke's own, in a process of its own.
     pub(crate) bar: bool,
     /// While the bar runs, the Windows taskbar is hidden.
@@ -1555,6 +1558,7 @@ impl Default for Settings {
             group_folders_own: false,
             details_tree: false,
             autostart: false,
+            morfy_look: true,
             bar: false,
             bar_hides_taskbar: true,
             bar_autostart: false,
@@ -2463,6 +2467,13 @@ fn decode(bytes: &[u8]) -> serde_json::Result<Settings> {
     // are written as it understands them: a later version's migration must not change what an
     // existing key means, only move it to a new key.
     settings.version = settings.version.max(SETTINGS_VERSION);
+    // Not one of the numbered migrations: those numbers are the original Arke's.
+    if !settings.morfy_look {
+        if crate::theme::explorer_look() {
+            settings.apply_explorer_look();
+        }
+        settings.morfy_look = true;
+    }
     Ok(settings)
 }
 
@@ -2510,6 +2521,18 @@ fn bare_drive_root(text: &str) -> Option<PathBuf> {
 }
 
 impl Settings {
+    /// Once, for settings saved by the original Arke (or an earlier Arke Morfy): the look a new
+    /// install starts with. What is changed afterwards stays.
+    fn apply_explorer_look(&mut self) {
+        let look = Self::default();
+        self.tab_layout = look.tab_layout;
+        self.tab_strip_place = look.tab_strip_place;
+        self.accent = look.accent;
+        self.tint = look.tint;
+        self.material = look.material;
+        self.recycle_pinned = look.recycle_pinned;
+    }
+
     /// Version 0 to 1: the conversions every file got when files had no version (0.11.0 and
     /// earlier), unchanged, so such a file loads as before.
     fn migrate_to_1(&mut self, bytes: &[u8]) {
