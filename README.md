@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./.github/assets/arke-morfy.svg" alt="Arke Morfy para Windows com abas na lateral e prévia de imagem no painel direito" width="100%" />
+  <img src="./.github/assets/arke-morfy-overview-v1.webp" alt="Arke Morfy para Windows com abas na lateral e prévia de imagem no painel direito" width="100%" />
 
   <p><strong>Organize arquivos em abas, compare pastas lado a lado e veja prévias sem abrir outro programa.<br />Para Windows x64, sem instalador.</strong></p>
 
