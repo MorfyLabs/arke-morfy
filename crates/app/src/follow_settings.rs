@@ -119,8 +119,7 @@ pub(crate) fn follow_autostart_setting(
 pub(crate) fn follow_bar_setting(store: &gpui::Entity<settings::SettingsStore>, cx: &mut App) {
     // On, hides the taskbar, starts with Windows.
     let mut applied: Option<(bool, bool, bool)> = None;
-    cx.observe(store, move |store, cx| {
-        let store = store.read(cx);
+    let mut follow = move |store: &settings::SettingsStore| {
         if !store.loaded {
             return;
         }
@@ -134,8 +133,12 @@ pub(crate) fn follow_bar_setting(store: &gpui::Entity<settings::SettingsStore>, 
             return;
         }
         apply_bar(wanted, before.is_some_and(|before| before.1 != wanted.1));
-    })
-    .detach();
+    };
+    // Settings read before the first window opened bring no change to observe, and a bar an update
+    // left running has to be replaced now.
+    follow(store.read(cx));
+    cx.observe(store, move |store, cx| follow(store.read(cx)))
+        .detach();
 }
 
 fn bar_wanted(s: &settings::Settings) -> (bool, bool, bool) {
