@@ -20,6 +20,8 @@
     </filter>
   </defs>
 
+  <!-- Scaled to fill the square, so that it is as large as its neighbours on a taskbar. -->
+  <g transform="translate(-16.3 -22.3) scale(1.127 1.174)">
   <g filter="url(#ground)">
     <!-- Back of the folder, with its tab -->
     <path d="M18 52 Q18 36 34 36 H94 Q101 36 106 41 L122 57 H222 Q238 57 238 73 V150 H18 Z" fill="url(#back)"/>
@@ -31,5 +33,6 @@
       <path d="M0 184 C56 158 104 164 140 178 C178 193 214 190 256 168" fill="none" stroke="#FFD9A8" stroke-width="3" stroke-opacity="0.8"/>
       <rect x="18" y="80" width="220" height="3" fill="#FFF2C4" fill-opacity="0.9"/>
     </g>
+  </g>
   </g>
 </svg>

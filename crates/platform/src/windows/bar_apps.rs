@@ -2,7 +2,7 @@
 //! program's name, a picture of a window, and asking one to close.
 
 use std::ffi::c_void;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use arke_core::thumbs::Thumbnail;
 use arke_core::wide;
@@ -200,4 +200,84 @@ fn draw(window: HWND, width: i32, height: i32) -> Option<Vec<u8>> {
     // SAFETY: got above.
     unsafe { ReleaseDC(None, screen) };
     pixels
+}
+
+/// Whether `a` and `b` are one program's file.
+#[must_use]
+pub fn same_program(a: &Path, b: &Path) -> bool {
+    unversioned(a)
+        .as_os_str()
+        .eq_ignore_ascii_case(unversioned(b).as_os_str())
+}
+
+/// A program that updates itself into `app-<version>` folders (Discord, Slack and others made with
+/// Squirrel) is one program with the file of its name above them, which is what gets pinned.
+fn unversioned(path: &Path) -> PathBuf {
+    let versioned = |folder: &Path| {
+        folder
+            .file_name()
+            .and_then(|n| n.to_str())
+            .and_then(|n| n.strip_prefix("app-"))
+            .is_some_and(|v| v.starts_with(|c: char| c.is_ascii_digit()))
+    };
+    match (path.parent(), path.file_name()) {
+        (Some(folder), Some(name)) if versioned(folder) => folder
+            .parent()
+            .map_or_else(|| path.to_path_buf(), |root| root.join(name)),
+        _ => path.to_path_buf(),
+    }
+}
+
+/// Whether the pinned `icon` is Squirrel's `Update.exe` that starts `exe`: it sits above `exe`'s
+/// version folder, and the pin's app ID ends in the program's name.
+#[must_use]
+pub fn starts(icon: &Path, app: &str, exe: &Path) -> bool {
+    let exe = unversioned(exe);
+    let update = icon
+        .file_name()
+        .is_some_and(|n| n.eq_ignore_ascii_case("Update.exe"));
+    let beside = icon
+        .parent()
+        .zip(exe.parent())
+        .is_some_and(|(a, b)| a.as_os_str().eq_ignore_ascii_case(b.as_os_str()));
+    let named = exe
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .is_some_and(|stem| {
+            app.rsplit('.')
+                .next()
+                .is_some_and(|last| last.eq_ignore_ascii_case(stem))
+        });
+    update && beside && named
+}
+
+#[cfg(test)]
+mod pin_tests {
+    use super::*;
+
+    const APP: &str = "com.squirrel.Discord.Discord";
+
+    fn path(text: &str) -> &Path {
+        Path::new(text)
+    }
+
+    #[test]
+    fn a_program_in_a_version_folder_is_its_pin() {
+        let open = path(r"C:\Users\u\AppData\Local\Discord\app-1.0.9275\Discord.exe");
+        let stub = path(r"C:\Users\u\AppData\Local\Discord\Discord.exe");
+        assert!(same_program(stub, open));
+        let update = path(r"C:\Users\u\AppData\Local\Discord\Update.exe");
+        assert!(starts(update, APP, open));
+    }
+
+    #[test]
+    fn other_programs_stay_apart() {
+        let stub = path(r"C:\Users\u\AppData\Local\Discord\Discord.exe");
+        let canary = path(r"C:\Users\u\AppData\Local\DiscordCanary\app-1.0.1\Discord.exe");
+        assert!(!same_program(stub, canary));
+        let no_version = path(r"C:\Users\u\AppData\Local\Discord\app-data\Discord.exe");
+        assert!(!same_program(stub, no_version));
+        let update = path(r"C:\Users\u\AppData\Local\Discord\Update.exe");
+        assert!(!starts(update, APP, canary));
+    }
 }

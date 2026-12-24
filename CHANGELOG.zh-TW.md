@@ -2,6 +2,14 @@
 
 由 `cargo xtask version` 從 `.changeset/` 的檔案產生；英文版是 [CHANGELOG.md](CHANGELOG.md)。
 
+## 0.14.2-morfy.3 (2026-12-23)
+
+### 修正
+
+- 最大化的視窗不再讓 Morfy 列消失
+- Discord 等依版本資料夾更新的程式不再在 Morfy 列上顯示兩次
+- 更新後 Morfy 列會以新版本重新啟動
+
 ## 0.14.2-morfy.2 (2026-12-23)
 
 ### 修正

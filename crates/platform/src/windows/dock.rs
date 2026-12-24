@@ -45,11 +45,11 @@ use windows::Win32::UI::WindowsAndMessaging::{
     GetClassLongPtrW, GetClassNameW, GetCursorPos, GetForegroundWindow, GetGUIThreadInfo,
     GetIconInfo, GetWindow, GetWindowLongPtrW, GetWindowRect, GetWindowTextW,
     GetWindowThreadProcessId, HICON, HWND_TOPMOST, ICON_BIG, ICONINFO, IsIconic, IsWindowVisible,
-    PostMessageW, SMTO_ABORTIFHUNG, SPI_GETDESKWALLPAPER, SW_HIDE, SW_MINIMIZE, SW_RESTORE,
-    SW_SHOWNA, SW_SHOWNORMAL, SWP_FRAMECHANGED, SWP_NOACTIVATE,
+    IsZoomed, PostMessageW, SMTO_ABORTIFHUNG, SPI_GETDESKWALLPAPER, SW_HIDE, SW_MINIMIZE,
+    SW_RESTORE, SW_SHOWNA, SW_SHOWNORMAL, SWP_FRAMECHANGED, SWP_NOACTIVATE,
     SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, SendMessageTimeoutW, SetForegroundWindow,
     SetWindowLongPtrW, SetWindowPos, ShowWindow, ShowWindowAsync, SystemParametersInfoW, WM_CLOSE,
-    WM_GETICON, WS_CLIPSIBLINGS, WS_EX_APPWINDOW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
+    WM_GETICON, WS_CAPTION, WS_CLIPSIBLINGS, WS_EX_APPWINDOW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
     WS_EX_TRANSPARENT, WS_POPUP,
 };
 use windows::core::{BOOL, Interface as _, Owned, PCWSTR, PWSTR, w};
@@ -493,15 +493,42 @@ pub fn pointer_at(window: WindowRef) -> Option<(i32, i32)> {
 /// Held by the running bar, for as long as it runs.
 const MUTEX: PCWSTR = w!("ArkeMorfyBar");
 
+/// Held by the running bar too, named after its version: an update leaves the old bar running,
+/// and that is how the new Arke tells.
+fn version_mutex(version: &str) -> Vec<u16> {
+    format!("ArkeMorfyBar-{version}\0").encode_utf16().collect()
+}
+
 /// Claims being the one bar; `None` when another holds it. Keep what is returned alive.
-pub fn only_one() -> Option<Owned<HANDLE>> {
+pub fn only_one(version: &str) -> Option<(Owned<HANDLE>, Owned<HANDLE>)> {
     // SAFETY: a fixed name; the handle is closed on drop.
     let mutex = unsafe { CreateMutexW(None, false, MUTEX) }.ok()?;
     // SAFETY: as above.
     let mutex = unsafe { Owned::new(mutex) };
     // SAFETY: reads this thread's last error, set by the call above.
     let taken = unsafe { GetLastError() } == ERROR_ALREADY_EXISTS;
-    (!taken).then_some(mutex)
+    if taken {
+        return None;
+    }
+    let name = version_mutex(version);
+    // SAFETY: a NUL-terminated name that outlives the call; the handle is closed on drop.
+    let of_version = unsafe { CreateMutexW(None, false, PCWSTR(name.as_ptr())) }.ok()?;
+    // SAFETY: as above.
+    Some((mutex, unsafe { Owned::new(of_version) }))
+}
+
+/// Whether the bar running is of `version`.
+pub fn is_running_version(version: &str) -> bool {
+    let name = version_mutex(version);
+    // SAFETY: a NUL-terminated name that outlives the call; asks to wait only.
+    let Ok(mutex) =
+        (unsafe { OpenMutexW(SYNCHRONIZATION_SYNCHRONIZE, false, PCWSTR(name.as_ptr())) })
+    else {
+        return false;
+    };
+    // SAFETY: the handle is closed on drop.
+    drop(unsafe { Owned::new(mutex) });
+    true
 }
 
 /// The battery and the keyboard language. Cheap.
@@ -676,13 +703,23 @@ pub fn full_screen_in_front() -> bool {
     if unsafe { GetWindowRect(front, &raw mut rect) }.is_err() {
         return false;
     }
-    monitor_of(front).is_some_and(|m| {
-        let screen = m.rcMonitor;
-        rect.left <= screen.left
-            && rect.top <= screen.top
-            && rect.right >= screen.right
-            && rect.bottom >= screen.bottom
-    })
+    // SAFETY: queries on a handle.
+    let style = unsafe { GetWindowLongPtrW(front, GWL_STYLE) } as u32;
+    // SAFETY: as above.
+    let maximized = unsafe { IsZoomed(front) }.as_bool();
+    monitor_of(front).is_some_and(|m| covers(style, maximized, rect, m.rcMonitor))
+}
+
+/// Whether a window of this `style` at `rect` covers `screen` as a video or a game does. A
+/// maximized window with a title bar is no such thing, however far it reaches: some programs
+/// maximize over the bar's strip.
+fn covers(style: u32, maximized: bool, rect: RECT, screen: RECT) -> bool {
+    let titled = style & WS_CAPTION.0 == WS_CAPTION.0;
+    !(maximized && titled)
+        && rect.left <= screen.left
+        && rect.top <= screen.top
+        && rect.right >= screen.right
+        && rect.bottom >= screen.bottom
 }
 
 /// Shows or hides one of the bar's windows, without focusing it.
@@ -875,5 +912,32 @@ pub fn shut_down_box() {
     // SAFETY: no arguments.
     if let Err(err) = shell.and_then(|shell| unsafe { shell.ShutdownWindows() }) {
         log::warn!("bar: the shut down box could not be shown: {err}");
+    }
+}
+
+#[cfg(test)]
+mod full_screen_tests {
+    use super::*;
+
+    const SCREEN: RECT = RECT {
+        left: 0,
+        top: 0,
+        right: 1920,
+        bottom: 1080,
+    };
+
+    #[test]
+    fn a_maximized_window_with_a_title_bar_is_not_full_screen() {
+        // ScreenFlow maximized over the bar's strip.
+        assert!(!covers(0x17CF_0000, true, SCREEN, SCREEN));
+        // A game or a video: no title bar, maximized or not.
+        assert!(covers(0x9400_0000, false, SCREEN, SCREEN));
+        assert!(covers(0x9700_0000, true, SCREEN, SCREEN));
+        // A window that stops above the bar.
+        let above = RECT {
+            bottom: 1032,
+            ..SCREEN
+        };
+        assert!(!covers(0x9400_0000, false, above, SCREEN));
     }
 }

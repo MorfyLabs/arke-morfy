@@ -34,6 +34,7 @@ use gpui::{
 };
 use rust_i18n::t;
 
+use crate::platform::sys::bar_apps::{same_program, starts};
 use crate::platform::sys::dock::{self, Area, Pinned, Shortcut, Status, TaskWindow};
 use crate::platform::sys::quick;
 use crate::platform::sys::toasts::{self, Toast};
@@ -113,7 +114,7 @@ const USUAL: [&str; 4] = [
 
 /// Runs the bar, or does nothing if one is running.
 pub(crate) fn run(args: &[String]) -> std::process::ExitCode {
-    let Some(_one) = dock::only_one() else {
+    let Some(_one) = dock::only_one(crate::build_info::VERSION) else {
         return std::process::ExitCode::SUCCESS;
     };
     crate::crashlog::init();
@@ -159,7 +160,8 @@ pub(crate) fn running() -> bool {
 /// Brings the running bar in line with the setting: with `restart`, one running is closed and
 /// started anew. Waits for a bar to close: background thread.
 pub(crate) fn apply(on: bool, hides_taskbar: bool, restart: bool) {
-    if on && !restart && dock::is_running() {
+    // A bar of another version is one an update left running: it is replaced.
+    if on && !restart && dock::is_running_version(crate::build_info::VERSION) {
         return;
     }
     dock::close_running();
@@ -368,10 +370,6 @@ fn is_frame_host(exe: &Path) -> bool {
         .is_some_and(|n| n.eq_ignore_ascii_case("ApplicationFrameHost.exe"))
 }
 
-fn same_program(a: &Path, b: &Path) -> bool {
-    a.as_os_str().eq_ignore_ascii_case(b.as_os_str())
-}
-
 /// Whether `exe` is Arke itself. An update, or a new version put in by hand, renames the file
 /// under the windows still open, and they are Arke's none the less.
 fn is_own(exe: &Path, own: &Path) -> bool {
@@ -449,7 +447,8 @@ fn items(
         let at = items
             .iter()
             .position(|i| same_app(&i.app, &window.app))
-            .or_else(|| items.iter().position(|i| same_program(&i.icon, &key)));
+            .or_else(|| items.iter().position(|i| same_program(&i.icon, &key)))
+            .or_else(|| items.iter().position(|i| starts(&i.icon, &i.app, &key)));
         match at {
             Some(at) => items[at].windows.push(window),
             None => items.push(Item {
